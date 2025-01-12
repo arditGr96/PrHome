@@ -1,0 +1,53 @@
+﻿@using PrHome.Models
+@model List<Status>
+
+<div class="container-fluid" >
+    <div class="card p-2 mb-3">
+        <div class="d-flex col-lg-12">
+            <div class="col-lg-10">
+                <h5>Llojet e statusit</h5>
+            </div>
+            <div class="col-lg-2">
+                <form action="/Status/Create" method="post">
+                    <button type="submit" class="btn btn-primary">Shto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <table class="table table-bordered custom-table datatable">
+            <thead class="thead-dark">
+            <tr>
+                <th>Statusi</th>
+                <th>Aksionet</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var status in Model)
+            {
+                <tr>
+                    <td>
+                        <input class="form-control text-center" id="Name_@status.Id" value="@status.Name" />
+                    </td>
+                    <td>
+                        <div class="btn btn-group">
+                            <button type="button" class="btn btn-primary edit-status" data-status-id="@status.Id">Ndrysho</button>
+                            <button type="button" class="btn btn-danger delete-status" data-status-id="@status.Id">Fshi</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+    $(document).ready(function () {
+        $('.datatable').DataTable();
+    });
+</script>
+}

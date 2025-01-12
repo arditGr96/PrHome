@@ -1,0 +1,117 @@
+﻿@using PrHome.Models
+@model List<Users>
+
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+
+<div class="container-fluid">
+    <input type="hidden" name="__RequestVerificationToken" value="@token" />
+    <div class="card p-4">
+        <table class="table table-bordered">
+            <thead class="thead-dark">
+            <tr>
+                <th>Emri Mbiemri</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Tel.</th>
+                <th>Aksionet</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var user in Model)
+            {
+                <tr data-user-id="@user.Id">
+                    <td>@($"{user.FirstName} {user.LastName}")</td>
+                    <td>@user.Email</td>
+                    <td>@user.UserName</td>
+                    <td>@user.PhoneNumber</td>
+                    <td>
+                        <div class="btn btn-group">
+                            <button type="button" class="btn btn-primary">Ndrysho</button>
+                            <button type="button" class="btn btn-danger" data-user-id="@user.Id" onclick="showDeleteModal(this)">Fshi</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Konfirmim</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                A jeni të sigurt që doni të fshini këtë përdorues?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anulo</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton">Fshi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section Scripts {
+    <script>
+        let userIdToDelete = null;
+
+        // Show the delete modal and set the userId
+        function showDeleteModal(button) {
+            userIdToDelete = button.getAttribute("data-user-id");
+            const deleteModal = new bootstrap.Modal(document.getElementById("deleteModal"));
+            deleteModal.show();
+        }
+
+        // Handle the delete confirmation button click
+        document.getElementById("confirmDeleteButton").addEventListener("click", async function () {
+            if (userIdToDelete) {
+                try {
+                    // Get the anti-forgery token with null check
+                    const tokenElement = document.querySelector('input[name="__RequestVerificationToken"]');
+                    if (!tokenElement) {
+                        throw new Error("Anti-forgery token not found");
+                    }
+
+                    const response = await fetch('/Users/DeleteUser', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': tokenElement.value
+                        },
+                        body: JSON.stringify({ userId: userIdToDelete })
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            // Hide the modal after successful deletion
+                            const modalElement = document.getElementById('deleteModal');
+                            const modal = bootstrap.Modal.getInstance(modalElement);
+                            modal.hide();
+
+                            location.reload();
+                        } else {
+                            alert("Gabim: " + (result.message || "Përdoruesi nuk mund të fshihet."));
+                        }
+                    } else {
+                        alert("Gabim në kërkesë: " + response.statusText);
+                    }
+                } catch (error) {
+                    console.error("Gabim në lidhje:", error);
+                    alert("Gabim në fshirjen e përdoruesit. Provo përsëri.");
+                }
+            }
+        });
+    </script>
+}

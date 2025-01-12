@@ -1,0 +1,213 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@inject SignInManager<Users> SignInManager
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PrHome</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.5/css/buttons.dataTables.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+<body class="vh-80 m-0">
+    <!-- Main wrapper with min-height 100vh to ensure footer stays at bottom -->
+    <div class="d-flex flex-column min-vh-100">
+        <!-- Header -->
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm py-3 fixed-top">
+                <div class="container-fluid px-4">
+                    <!-- Brand name -->
+                    <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Invoice" asp-action="GetInvoice">
+                        <i class="bi bi-house-fill me-2 text-primary"></i>
+                        <span class="fw-semibold">PR Home</span>
+                    </a>
+
+                    <!-- Profile Dropdown -->
+                    <div class="ms-auto">
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 rounded-3 p-2 hover-bg-light"
+                                   href="#"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    <i class="bi bi-person-circle fs-5"></i>
+                                    <span>Profili</span>
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-2" style="min-width: 240px;">
+                                    <li class="px-3 py-2">
+                                        <h6 class="fw-semibold mb-1">asd</h6>
+                                        <small class="text-muted">Administrator</small>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider opacity-25 my-2"></li>
+
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 hover-bg-light"
+                                           asp-area="Identity"
+                                           asp-page="/Account/Manage/Index">
+                                            <i class="bi bi-person text-secondary"></i>
+                                            <span>Profili</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 hover-bg-light"
+                                           asp-action="UserList"
+                                           asp-controller="Users">
+                                            <i class="bi bi-people text-secondary"></i>
+                                            <span>Përdoruesit</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 hover-bg-light"
+                                           asp-area="Identity"
+                                           asp-page="/Account/Manage/ChangePassword">
+                                            <i class="bi bi-key text-secondary"></i>
+                                            <span>Ndrysho fjalëkalimin</span>
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider opacity-25 my-2"></li>
+
+                                    <li>
+                                        <form class="px-1"
+                                              asp-area="Identity"
+                                              asp-page="/Account/Logout"
+                                              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 text-danger hover-bg-light">
+                                                <i class="bi bi-box-arrow-right"></i>
+                                                <span>Dil nga llogaria</span>
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main content wrapper with sidebar -->
+        <div class="d-flex flex-grow-1" style="margin-top: 73px;">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <!-- Sidebar -->
+                <div class="bg-white border-end h-100 d-flex flex-column position-fixed" style="width: 200px;">
+                   
+                    <ul class="nav flex-column p-3 gap-1 overflow-auto">
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Invoice" asp-action="GetInvoice">
+                                <i class="bi bi-file-text me-3"></i>
+                                <span>Kontratat</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Client" asp-action="GetClient">
+                                <i class="bi bi-people me-3"></i>
+                                <span>Banorët</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Product" asp-action="GetProduct">
+                                <i class="bi bi-house me-3"></i>
+                                <span>Banesat</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Payment" asp-action="GetPayment">
+                                <i class="bi bi-credit-card me-3"></i>
+                                <span>Pagesat</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Status" asp-action="GetStatus">
+                                <i class="bi bi-info-circle me-3"></i>
+                                <span>Statusi</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Main content area with offset for sidebar -->
+                <div class="flex-grow-1" style="margin-left: 200px;">
+                    <main role="main" class="p-4">
+                        @RenderBody()
+                    </main>
+                </div>
+            }
+            else
+            {
+                <!-- Main content without sidebar -->
+                <div class="flex-grow-1">
+                    <main role="main" class="p-4">
+                        @RenderBody()
+                    </main>
+                </div>
+            }
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-top mt-auto">
+            <div class="d-flex bg-white justify-content-center align-items-center py-4 px-4">
+                <div>&copy; 2024 - PR Home</div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <!-- Buttons extension JS -->
+    <script src="https://cdn.datatables.net/buttons/2.1.0/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.1.0/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.1.0/js/buttons.print.min.js"></script>
+    <!-- JSZip for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <!-- pdfmake for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/customJs/datatableExcelPdf.js"></script>
+    <script src="~/customJs/datatableForPayment.js"></script>
+    <script src="~/customJs/client.js"></script>
+    <script src="~/customJs/product.js"></script>
+    <script src="~/customJs/status.js"></script>
+    <script src="~/customJs/payment.js"></script>
+    <script src="~/customJs/invoice.js"></script>
+    <script src="~/customJs/chip.js"></script>
+
+    <script>
+        $(document).ready(function () {
+                $('.datatable').DataTable();
+            });
+    </script>
+
+@*     <script>
+        document.getElementById('toggle-sidebar').addEventListener('click', function () {
+            var sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hide-sidebar');
+        });
+    </script> *@
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

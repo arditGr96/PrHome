@@ -1,0 +1,93 @@
+﻿@model List<PrHome.ViewModels.PaymentPlanVm>
+
+<div class="modal fade" id="paymentPlanModal" tabindex="-1" role="dialog" aria-labelledby="paymentPlanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document" style="max-width: 75%;">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="paymentPlanModalLabel">
+                    Plan pagesa e: @Model.FirstOrDefault().Pronari - @Model.FirstOrDefault().QeraMarresi
+
+                </h5>
+               
+            </div>
+            <div class="modal-body">
+                
+                
+                <div class="d-flex justify-content-center">
+                    <table class="table table-bordered w-50 custom-info-table ">
+                        <thead>
+                        <tr>
+                            <th>Pronari</th>
+                            <th>Qera Marrësi</th>
+                            <th>Banesa</th>
+                            <th>Statusi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>@Model.FirstOrDefault()?.Pronari</td>
+                            <td>@Model.FirstOrDefault()?.QeraMarresi</td>
+                            <td>@Model.FirstOrDefault()?.Banesa</td>
+                            <td>@Model.FirstOrDefault()?.Statusi</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.Any())
+                {
+                    <table class="table custom-table datatablePayment">
+                        <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Pagesa Mujore</th>
+                            <th>Data</th>
+                            <th>Lloji i pagesës</th>
+                            <th>Paguar</th>
+                            <th>Data e pagesës</th>
+                            <th>Kompletuar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @{
+                            int index = 0;
+                        }
+                        @foreach (var payment in Model)
+                        {
+                            <tr>
+                                <td>@(++index)</td>
+                                <td>@payment.Shuma €</td>
+                                <td>@payment.StartDate.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @payment.LlojiIPageses
+                                </td>
+
+                                    <td>@payment.ShumaEPaguar € </td>
+                                    <td>@(payment.DataEPageses.HasValue ? payment.DataEPageses.Value.ToString("dd/MM/yyyy") : "")</td>
+
+                                <td>
+                                    <div class="form-check text-center">
+                                        <input type="checkbox" class="form-check-input" name="isPaid_@payment.Id" @(payment.IsPaid ? "checked" : "")/>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center" role="alert">
+                        No payment plans found for this invoice.
+                    </div>
+                }
+            </div>
+            
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+  
+}
+

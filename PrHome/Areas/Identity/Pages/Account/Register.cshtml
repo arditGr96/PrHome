@@ -1,0 +1,170 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="min-vh-100 bg-light d-flex align-items-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <h1 class="h3 mb-2">Create Account</h1>
+                            <p class="text-muted">Please fill in your details to register</p>
+                        </div>
+
+                        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                            
+                            
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-person"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.FirstName"
+                                               class="form-control border-start-0"
+                                               autocomplete="username"
+                                               aria-required="true"
+                                               placeholder="yyyy" />
+                                        <label asp-for="Input.FirstName">FirstName</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.FirstName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-person-fill"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.LastName"
+                                               class="form-control border-start-0"
+                                               autocomplete="username"
+                                               aria-required="true"
+                                               placeholder="xxxx" />
+                                        <label asp-for="Input.LastName">Mbiemri</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.LastName" class="text-danger small"></span>
+                            </div>
+                            
+                            
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-person-fill"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.UserName"
+                                               class="form-control border-start-0"
+                                               autocomplete="username"
+                                               aria-required="true"
+                                               placeholder="xxxx" />
+                                        <label asp-for="Input.UserName">UserName</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.UserName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.Email"
+                                               class="form-control border-start-0"
+                                               autocomplete="username"
+                                               aria-required="true"
+                                               placeholder="name@example.com" />
+                                        <label asp-for="Input.Email">Email address</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.Password"
+                                               class="form-control border-start-0"
+                                               autocomplete="new-password"
+                                               aria-required="true"
+                                               placeholder="password"
+                                               type="password" />
+                                        <label asp-for="Input.Password">Password</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                            </div>
+                            <div class="mb-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <div class="form-floating">
+                                        <input asp-for="Input.ConfirmPassword"
+                                               class="form-control border-start-0"
+                                               autocomplete="new-password"
+                                               aria-required="true"
+                                               placeholder="password"
+                                               type="password" />
+                                        <label asp-for="Input.ConfirmPassword">ConfirmPassword</label>
+                                    </div>
+                                </div>
+                                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                            
+                            
+                            <div class="form-floating p-1 mt-2">
+                                <select id="roleSelect" asp-for="Input.Role" asp-items="@Model.Input.RoleList" class="form-select">
+                                    <option disabled selected="">--Selekto rolin e përdoruesit--</option>
+                                </select>
+                                <label>--Selekto rolin e përdoruesit</label>
+                                <span asp-validation-for="Input.Role" class="text-danger"></span>
+                            </div>
+
+                            <button id="registerSubmit"
+                                    type="submit"
+                                    class="btn btn-primary w-100 py-3 mb-4">
+                                Krijo përdoruesin
+                            </button>
+
+                            @{
+                                if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                                {
+                                    <div class="text-center mb-4">
+                                        <p class="text-muted mb-2">Or register using</p>
+                                        @foreach (var provider in Model.ExternalLogins!)
+                                        {
+                                            <button type="submit"
+                                                    class="btn btn-outline-secondary mx-1"
+                                                    name="provider"
+                                                    value="@provider.Name"
+                                                    title="Register using your @provider.DisplayName account">
+                                                @provider.DisplayName
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+}

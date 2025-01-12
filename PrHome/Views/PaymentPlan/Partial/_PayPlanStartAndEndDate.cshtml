@@ -1,0 +1,22 @@
+﻿<div class="modal fade" id="customModal" tabindex="-1" role="dialog" aria-labelledby="dateModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form asp-action="UpdatePayPlanStartAndEndDatePartial" asp-controller="PaymentPlan" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dateModalLabel">Ndrysho daten e kontratës</h5>
+                  
+                </div>
+                <div class="modal-body">
+                    <label class="form-label text-center w-100">Data e fillimit</label>
+                    <input type="date" class="form-control" id="startDate" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+                    <label class="form-label text-center w-100">Data e mbarimit</label>
+                    <input type="date" name="endDate" id="endDate" class="form-control" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" name="invoiceId" value="@Model.InvoiceId" />
+                    <button type="submit" class="btn btn-primary">Ruaj</button> <!-- Changed button type to submit -->
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

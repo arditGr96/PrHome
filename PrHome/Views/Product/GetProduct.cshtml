@@ -1,0 +1,74 @@
+﻿@using PrHome.Models
+@model List<Product>
+
+<div class="container-fluid " >
+    <div class="card p-2 mb-3">
+        <h3 class="p-4">Lista e banesave</h3>
+        <div class="row justify-content-center">
+            <!-- Excel Download Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form asp-action="DownloadExcel" asp-controller="Product" method="post" class="text-center">
+                    <button type="submit" class="btn btn-primary w-100">Shkarko Excel</button>
+                </form>
+            </div>
+
+            <!-- Excel Upload Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form asp-action="Upload" asp-controller="Product" method="post" enctype="multipart/form-data" class="text-center">
+                    <div class="form-group">
+                        <input type="file" name="file" class="form-control"/>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Inserto nga Excel</button>
+                </form>
+            </div>
+
+            <!-- Add Client Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form action="/Product/Create" method="post" class="text-center">
+                    <button type="submit" class="btn btn-primary w-100">Shto banorin</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card p-4">
+        <table class="table table-bordered custom-table datatable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Bloku</th>
+                    <th>Kati</th>
+                    <th>NrBaneses</th>
+                    <th>Siperfaqja</th>
+                    <th>Aksionet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>
+                            <input class="form-control text-center" id="Bloku_@product.Id" value="@product.Bloku" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" type="number" id="Kati_@product.Id" value="@product.Kati" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" id="NrBaneses_@product.Id" value="@product.NrBaneses" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" type="number" id="Siperfaqja_@product.Id" value="@product.Siperfaqja" />
+                        </td>
+                        <td>
+                            <div class="btn btn-group">
+                                <button type="button" class="btn btn-primary edit-product" data-product-id="@product.Id">Ndrysho</button>
+                                <button class="btn btn-danger delete-product" data-product-id="@product.Id">Fshi</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+

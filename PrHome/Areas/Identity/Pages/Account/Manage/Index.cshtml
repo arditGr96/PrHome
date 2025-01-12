@@ -1,0 +1,50 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Profile";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-0">
+            <h2 class="text-center py-4 mb-0 bg-primary text-white rounded-top">@ViewData["Title"]</h2>
+
+            <div class="p-4">
+                <partial name="_StatusMessage" for="StatusMessage" />
+
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <form id="profile-form" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+                            <!-- Username Field -->
+                            <div class="form-floating mb-4">
+                                <input asp-for="Input.Username" class="form-control" placeholder="Please choose your username." />
+                                <label asp-for="Input.Username" class="text-muted"></label>
+                                <span asp-validation-for="Input.Username" class="text-danger"></span>
+                            </div>
+
+                            <!-- Phone Number Field -->
+                            <div class="form-floating mb-4">
+                                <input asp-for="Input.PhoneNumber" class="form-control" placeholder="Please enter your phone number." />
+                                <label asp-for="Input.PhoneNumber" class="text-muted"></label>
+                                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center mt-4">
+                                <button id="update-profile-button" type="submit" class="btn btn-primary btn-lg px-5 rounded-pill">
+                                    Save
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

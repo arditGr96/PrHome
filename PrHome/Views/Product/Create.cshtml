@@ -1,0 +1,52 @@
+﻿@model PrHome.Models.Product
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-0">
+            <h4 class="text-center py-4 mb-0 bg-primary text-white rounded-top">Shto banesën</h4>
+
+            <form asp-action="Create" method="post" class="p-4">
+                <div class="row g-4">
+                    <!-- Bloku Field -->
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Bloku" class="form-control" placeholder="Bloku" />
+                            <label asp-for="Bloku" class="text-muted">Bloku</label>
+                        </div>
+                    </div>
+
+                    <!-- Numri i Baneses Field -->
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="NrBaneses" class="form-control" placeholder="Numri i Banesës" />
+                            <label asp-for="NrBaneses" class="text-muted">Numri i Banesës</label>
+                        </div>
+                    </div>
+
+                    <!-- Kati Field -->
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Kati" class="form-control" placeholder="Kati" />
+                            <label asp-for="Kati" class="text-muted">Kati</label>
+                        </div>
+                    </div>
+
+                    <!-- Siperfaqja Field -->
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Siperfaqja" class="form-control" placeholder="Siperfaqja" />
+                            <label asp-for="Siperfaqja" class="text-muted">Siperfaqja</label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="col-12 text-center mt-4">
+                        <button type="submit" class="btn btn-primary  px-5 rounded-pill">
+                            Shto
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

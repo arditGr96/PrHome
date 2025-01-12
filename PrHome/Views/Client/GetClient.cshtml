@@ -1,0 +1,78 @@
+﻿@using PrHome.Models
+@model List<Client>
+
+<div class="container-fluid" >
+    <div class="card p-2 mb-3">
+        <h3 class="p-4">Lista e banorëve</h3>
+
+        <div class="row justify-content-center">
+            <!-- Excel Download Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form asp-action="DownloadExcel" asp-controller="Client" method="post" class="text-center">
+                    <button type="submit" class="btn btn-primary w-100">Shkarko Excel</button>
+                </form>
+            </div>
+
+            <!-- Excel Upload Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form asp-action="Upload" asp-controller="Client" method="post" enctype="multipart/form-data" class="text-center">
+                    <div class="form-group">
+                        <input type="file" name="file" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Inserto nga Excel</button>
+                </form>
+            </div>
+
+            <!-- Add Client Form -->
+            <div class="col-lg-4 mb-3 d-flex justify-content-center">
+                <form action="/Client/Create" method="post" class="text-center">
+                    <button type="submit" class="btn btn-primary w-100">Shto banorin</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card p-4">
+        <table class="table table-bordered custom-table datatable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Pronari</th>
+                    <th>Qeramarresi</th>
+                    <th>Tel.</th>
+                    <th>Email</th>
+                    <th>Aksionet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var client in Model)
+                {
+                    <tr>
+                        <td>
+                            <input class="form-control text-center" id="Name_@client.Id" value="@client.Pronari" />
+                            <span class="d-none">@client.Pronari</span>
+                        </td>
+                        <td>
+                            <input class="form-control text-center" id="Qeramarresi_@client.Id" value="@client.QeraMarresi" />
+                            <span class="d-none">@client.QeraMarresi</span>
+                        </td>
+                        <td>
+                            <input class="form-control text-center" id="Number_@client.Id" value="@(client.TelNr)" />
+                            <span class="d-none">@(client.TelNr)</span>
+
+                        </td>
+                        <td>
+                            <input class="form-control text-center" id="Email_@client.Id" value="@(client.Email)" />
+                        </td>
+                        <td>
+                            <div class="btn btn-group">
+                                <button type="button" class="btn btn-primary edit-client" data-client-id="@client.Id">Ndrysho</button>
+                                <button type="button" class="btn btn-danger delete-client" data-client-id="@client.Id">Fshi</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

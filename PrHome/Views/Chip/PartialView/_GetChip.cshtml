@@ -1,0 +1,69 @@
+﻿@model List<PrHome.ViewModels.ChipVM>
+
+<div class="modal-dialog modal-lg">
+    <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">Çipat</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="mb-0">Lista e Çipave</h6>
+                <button type="button" class="btn btn-success" onclick="addChipRow()">
+                    <i class="fas fa-plus"></i> Shto Çip
+                </button>
+            </div>
+
+            <div id="chipTableContainer">
+                @if (Model.Any())
+                {
+                    <table class="table table-hover table-striped align-middle" id="chipTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="text-center">Numri Serik</th>
+                                <th class="text-center">Përshkrimi</th>
+                                <th class="text-center">Banesa</th>
+                                <th class="text-center">E Paguar</th>
+                                <th class="text-center">Aktiv</th>
+                                <th class="text-center">Komandat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var chip in Model)
+                            {
+                                <tr>
+                                    <td class="text-center">@chip.NumriSerik</td>
+                                    <td>@chip.Pershkrimi</td>
+                                    <td>@chip.Banesa</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@(chip.IsPaid ? "success" : "danger")">
+                                            @(chip.IsPaid ? "Po" : "Jo")
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@(chip.IsActive ? "primary" : "secondary")">
+                                            @(chip.IsActive ? "Po" : "Jo")
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteChip(@chip.Id)">
+                                                <i class="fas fa-trash"></i> Fshi
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-info text-center" role="alert">
+                        Nuk ka çipa të regjistruar.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

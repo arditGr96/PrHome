@@ -1,0 +1,52 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<PrHome.Models.Payment>
+
+<div class="container-fluid" >
+    <div class="card p-2 mb-3">
+        <div class="d-flex col-lg-12">
+            <div class="col-lg-10">
+                <h5>Kategorit e pagesave</h5>
+            </div>
+            <div class="col-lg-2">
+                <form action="/Payment/Create" method="post">
+                    <button type="submit" class="btn btn-primary">Shto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <table class="table table-bordered custom-table datatable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Kategoria</th>
+                    <th>Metra katror</th>
+                    <th>Cmimi</th>
+                    <th>Aksionet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var payment in Model)
+                {
+                    <tr>
+                        <td>
+                            <input class="form-control text-center" type="text" id="Kategoria_@payment.Id" value="@payment.Kategoria" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" type="text" id="MetraKatror_@payment.Id" value="@payment.MetraKatror" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" type="number" id="Shuma_@payment.Id" value="@payment.Shuma" />
+                        </td>
+                        <td>
+                            <div class="btn btn-group">
+                                <button type="button" class="btn btn-primary edit-payment" data-payment-id="@payment.Id">Ndrysho</button>
+                                <button type="button" class="btn btn-danger delete-payment" data-payment-id="@payment.Id">Fshi</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
