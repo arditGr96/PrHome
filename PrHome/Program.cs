@@ -2,47 +2,49 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using PrHome.Data;
 using PrHome.DbInitializer;
 using PrHome.Helpers;
 using PrHome.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<PrHomeDbContext>(options =>
     options.UseSqlServer(connectionString));
-
 
 builder.Services.AddIdentity<Users, IdentityRole>()
     .AddDefaultTokenProviders()
     .AddEntityFrameworkStores<PrHomeDbContext>();
 
-builder.WebHost.UseUrls("http://0.0.0.0:5001");
+builder.WebHost.UseUrls("http://127.0.0.1:5001");
 builder.Services.AddSingleton<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IDbInitializer, DbInitializer>();
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
-{
-    options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/AccessDenied";
-});
-
+// Consistent authentication paths
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Identity/Account/Login";
+        options.LogoutPath = "/Identity/Account/Logout";
+        options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    });
 
 builder.Services.Configure<IdentityOptions>(options =>
 {
-    options.Password.RequireDigit = false; // Remove requirement for a digit
-    options.Password.RequireLowercase = false; // Remove requirement for a lowercase letter
-    options.Password.RequireUppercase = false; // Remove requirement for an uppercase letter
-    options.Password.RequireNonAlphanumeric = false; // Remove requirement for a special character
-    options.Password.RequiredLength = 6; // Set the minimum password length to your desired value
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 6;
 });
 
-builder.Services.ConfigureApplicationCookie(opcionet =>
+builder.Services.ConfigureApplicationCookie(options =>
 {
-    opcionet.LoginPath = "/Identity/Account/Login";
-    opcionet.LogoutPath = "/Identity/Account/Logout";
-    opcionet.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.LoginPath = "/Identity/Account/Login";
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
 
 builder.Services.AddCors(options =>
@@ -55,35 +57,48 @@ builder.Services.AddCors(options =>
     });
 });
 
-
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// Enhanced error handling
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+// Explicit static files configuration
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(builder.Environment.ContentRootPath, "wwwroot")),
+    RequestPath = ""
+});
 
-//app.UseHttpsRedirection();
-app.UseStaticFiles();
 app.UseRouting();
+
+// Added CORS middleware
+app.UseCors("AllowAll");
+
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapStaticAssets();
 
+// Review if this is necessary given the explicit static files configuration above
+// app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
+app.MapRazorPages();
 
 SeedDatabase();
-app.MapRazorPages();
 
 app.Run();
 
