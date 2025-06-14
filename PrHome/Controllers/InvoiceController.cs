@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using PrHome.Data;
 using PrHome.Models;
 using PrHome.ViewModels;
+using System.Linq.Expressions;
 
 namespace PrHome.Controllers
 {
@@ -21,171 +22,177 @@ namespace PrHome.Controllers
 
         public async Task<IActionResult> GetInvoice(DateTime? startDate, DateTime? endDate)
         {
-            var getInvoices = await _con.Invoices
-                .Include(x => x.Payment)
-                .Include(x => x.Status)
-                .Include(x => x.Products)
-                .Include(x => x.Clients)
-                .ToListAsync();
-
-            var modelToReturn = new List<InvoiceDetailsViewModel>();
-
-            foreach (var invoice in getInvoices)
+            InvoiceController invoiceController = this;
+            if (!startDate.HasValue || !endDate.HasValue)
             {
-                var getPaymentPlans = await _con.PaymentPlan
-                    .Where(pp => pp.InvoiceId == invoice.Id &&
-                                 (!startDate.HasValue || pp.StartDate.Date >= startDate.Value.Date) &&
-                                 (!endDate.HasValue || pp.StartDate.Date <= endDate.Value.Date))
-                    .ToListAsync();
-
-
-                var productId = invoice.Products?.Id;
-
-                var chipCount = 0;
-                if (productId != null)
-                {
-                    chipCount = await _con.Chip
-                        .Where(x => x.ProductId == productId)
-                        .CountAsync();
-                }
-
-                var invoiceWithPaymentPlans = new InvoiceDetailsViewModel
-                {
-                    Invoice = invoice,
-                    PaymentPlans = getPaymentPlans,
-                    ChipCount = chipCount // Set chip count for this product
-                };
-
-                modelToReturn.Add(invoiceWithPaymentPlans);
+                startDate = new DateTime?(new DateTime(DateTime.Now.Year, 1, 1));
+                endDate = new DateTime?(new DateTime(DateTime.Now.Year, 12, 31 /*0x1F*/));
+            }
+            else
+            {
+                DateTime dateTime = startDate.Value;
+                int year1 = dateTime.Year;
+                dateTime = startDate.Value;
+                int month1 = dateTime.Month;
+                dateTime = startDate.Value;
+                int year2 = dateTime.Year;
+                dateTime = startDate.Value;
+                int month2 = dateTime.Month;
+                int day1 = DateTime.DaysInMonth(year2, month2);
+                startDate = new DateTime?(new DateTime(year1, month1, day1));
+                dateTime = endDate.Value;
+                int year3 = dateTime.Year;
+                dateTime = endDate.Value;
+                int month3 = dateTime.Month;
+                dateTime = endDate.Value;
+                int year4 = dateTime.Year;
+                dateTime = endDate.Value;
+                int month4 = dateTime.Month;
+                int day2 = DateTime.DaysInMonth(year4, month4);
+                endDate = new DateTime?(new DateTime(year3, month3, day2));
             }
 
-            return View(modelToReturn);
-        }
+            var invoices = await _con.Invoices
+             .Include(i => i.Products)
+             .Include(i => i.Clients)
+             .Include(i => i.Status)
+             .GroupJoin(
+                 _con.PaymentPlan.Include(p => p.Payment),
+                 invoice => invoice.Id,
+                 payment => payment.InvoiceId,
+                 (invoice, payments) => new { Invoice = invoice, Payments = payments }
+             )
+             .ToListAsync();
 
+            var invoiceDetails = invoices.Select(x =>
+            {
+                var paidPayments = x.Payments
+                    .Where(p => p.IsPaid)
+                    .OrderByDescending(p => p.StartDate)
+                    .ToList();
+
+                var lastPaid = paidPayments
+                        .FirstOrDefault();
+
+                DateTime lastPaidDate = lastPaid?.StartDate ?? x.Invoice.StartDate;
+
+                DateTime firstUnpaidMonth = new DateTime(lastPaidDate.Year, lastPaidDate.Month, 1).AddMonths(1);
+                DateTime now = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+
+                int monthsDue = ((now.Year - firstUnpaidMonth.Year) * 12 + now.Month - firstUnpaidMonth.Month + 1);
+                if (monthsDue < 0) monthsDue = 0;
+
+                float monthlyPayment = lastPaid?.Payment?.Shuma ?? 0;
+                float expectedAmount = monthsDue * monthlyPayment;
+                float totalPaid = x.Payments.Sum(p => p.ShumaEPaguar ?? 0);
+                float amountDue = expectedAmount - totalPaid;
+
+                return new InvoiceDetailsViewModel
+                {
+                    InvoiceId = x.Invoice.Id,
+                    PaymentPlanId = lastPaid?.Id ?? 0,
+                    ProductId = x.Invoice.ProductId,
+                    BuildName = $"{x.Invoice.Products.Bloku}/{x.Invoice.Products.Kati}/{x.Invoice.Products.NrBaneses}/{x.Invoice.Products.Siperfaqja}",
+                    ClientName = x.Invoice.Clients.Pronari,
+                    StatusName = x.Invoice.Status.Name,
+                    LastPaymentCategory = lastPaid?.Payment?.Kategoria ?? string.Empty,
+                    StartDate = x.Invoice.StartDate,
+                    LastPaymentDate = lastPaidDate,
+                    TotalPayed = totalPaid,
+                    TotalDue = expectedAmount
+                };
+            }).ToList();
+
+            return View(invoiceDetails);
+
+        }
 
 
 
         [HttpGet]
         public IActionResult Create()
         {
-            var details = new InvoiceViewModel();
-
-            // Assign Payments
-            details.Payments = _con.Payments.ToList()
-                .Select(x => new SelectListItem
+            return (IActionResult)this.View((object)new InvoiceViewModel()
+            {
+                Payments = this._con.Payments.ToList<Payment>().Select<Payment, SelectListItem>((Func<Payment, SelectListItem>)(x =>
+                {
+                    return new SelectListItem()
+                    {
+                        Value = x.Id.ToString(),
+                        Text = $"{x.Kategoria}-{x.MetraKatror} : {x.Shuma}E"
+                    };
+                })),
+                Status = this._con.Status.ToList<Status>().Select<Status, SelectListItem>((Func<Status, SelectListItem>)(x => new SelectListItem()
                 {
                     Value = x.Id.ToString(),
-                    Text = $"{x.Kategoria}-{x.MetraKatror} : {x.Shuma}E"
-                });
-
-            // Assign Status (Corrected property)
-            details.Status = _con.Status.ToList()
-                .Select(x => new SelectListItem
+                    Text = x.Name ?? ""
+                })),
+                Products = this._con.Product.ToList<Product>().Select<Product, SelectListItem>((Func<Product, SelectListItem>)(x =>
+                {
+                    return new SelectListItem()
+                    {
+                        Value = x.Id.ToString(),
+                        Text = $"{x.Bloku}-{x.NrBaneses}-{x.Kati}"
+                    };
+                })),
+                Clients = this._con.Clients.ToList<Client>().Select<Client, SelectListItem>((Func<Client, SelectListItem>)(x => new SelectListItem()
                 {
                     Value = x.Id.ToString(),
-                    Text = $"{x.Name}"
-                });
-
-            // Assign Products
-            details.Products = _con.Product.ToList()
-                .Select(x => new SelectListItem
-                {
-                    Value = x.Id.ToString(),
-                    Text = $"{x.Bloku}-{x.NrBaneses}-{x.Kati}"
-                });
-
-            // Assign Clients
-            details.Clients = _con.Clients.ToList()
-                .Select(x => new SelectListItem
-                {
-                    Value = x.Id.ToString(),
-                    Text = $"{x.Pronari}"
-                });
-
-            // Return the view with the populated model
-            return View(details);
+                    Text = x.Pronari ?? ""
+                }))
+            });
         }
 
-
         [HttpPost]
-        public async Task<IActionResult> CreatePost(int selectedPayment, int selectedProduct, int selectedStatus, int selectedClient,
-                                            DateTime startDate, DateTime endDate)
+        public async Task<IActionResult> CreatePost(
+          int selectedProduct,
+          int selectedStatus,
+          int selectedClient,
+          DateTime startDate,
+          DateTime endDate)
         {
-            if (selectedPayment == null || selectedPayment == 0)
-            {
-                return RedirectToAction("Create");
-            }
-
-            // Get the Shuma (payment amount) for the selected payment
-            var getShuma = await _con.Payments
-                .Where(x => x.Id == selectedPayment)
-                .Select(x => x.Shuma)
-                .FirstOrDefaultAsync();
-
-            // Calculate the total number of months between the start and end date
-            int totalMonths = ((endDate.Year - startDate.Year) * 12) + endDate.Month - startDate.Month + 1;
-
-            // Calculate the total Shuma (payment amount) for all months
-            var totalShuma = getShuma * totalMonths;
-
-            // Create the new Invoice
-            var newInvoice = new Invoice
+            InvoiceController invoiceController = this;
+         
+            int totalMonths = (endDate.Year - startDate.Year) * 12 + endDate.Month - startDate.Month + 1;
+           
+            Invoice newInvoice = new Invoice()
             {
                 ProductId = selectedProduct,
                 ClientId = selectedClient,
-                PaymentId = selectedPayment,
                 StatusId = selectedStatus,
-                Shuma = totalShuma,
                 StartDate = startDate,
                 EndDate = endDate
             };
-            _con.Invoices.Add(newInvoice);
-            await _con.SaveChangesAsync(); // This will save the invoice and generate the Id
-
-            int invoiceId = newInvoice.Id;
-
-            DateTime currentStartDate = startDate;
-            for (int i = 0; i < totalMonths; i++)
+            invoiceController._con.Invoices.Add(newInvoice);
+            int num2 = await invoiceController._con.SaveChangesAsync();
+            int id = newInvoice.Id;
+            DateTime dateTime = startDate;
+            for (int index = 0; index < totalMonths; ++index)
             {
-                DateTime currentEndDate = currentStartDate.AddMonths(1).AddDays(-1);
-
-                var newPaymentPlan = new PaymentPlan
+                dateTime.AddMonths(1).AddDays(-1.0);
+                PaymentPlan entity = new PaymentPlan()
                 {
-                    InvoiceId = invoiceId,
-                    Shuma = getShuma,
-                    StartDate = currentStartDate,
-                    ShumaEPaguar = 0
-
+                    InvoiceId = id,
+                    StartDate = dateTime,
+                    ShumaEPaguar = new float?(0.0f)
                 };
-
-                _con.PaymentPlan.Add(newPaymentPlan);
-
-                // Move to the next month
-                currentStartDate = currentStartDate.AddMonths(1);
+                invoiceController._con.PaymentPlan.Add(entity);
+                dateTime = dateTime.AddMonths(1);
             }
-
-            // Save all changes to the database
-            await _con.SaveChangesAsync();
-
-            return RedirectToAction("GetInvoice");
+            int num3 = await invoiceController._con.SaveChangesAsync();
+            return (IActionResult)invoiceController.RedirectToAction("GetInvoice");
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            var invoice = await _con.Invoices.FindAsync(id);
-
-            if (invoice == null)
-            {
-                return NotFound();
-            }
-
-            _con.Invoices.Remove(invoice);
-            await _con.SaveChangesAsync();
-
-            return Ok();
+            InvoiceController invoiceController = this;
+            Invoice async = await invoiceController._con.Invoices.FindAsync((object)id);
+            if (async == null)
+                return (IActionResult)invoiceController.NotFound();
+            invoiceController._con.Invoices.Remove(async);
+            int num = await invoiceController._con.SaveChangesAsync();
+            return (IActionResult)invoiceController.Ok();
         }
 
 

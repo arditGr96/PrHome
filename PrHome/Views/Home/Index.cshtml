@@ -1,8 +1,98 @@
-﻿@{
+﻿@model PrHome.ViewModels.HomeViewModel
+
+@{
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container  ">
+    <div class="row g-3 p-3 justify-content-between">
+
+        <div class="col-md-2 col-sm-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Kontrata aktive</h6>
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                        <div class="icon bg-light rounded-circle p-2">
+                            <i class="fas fa-shopping-cart text-primary fs-6"></i>
+                        </div>
+                        <div class="value fs-5 fw-bold">
+                           @Model.Invoices
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2 col-sm-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Pagesat</h6>
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                        <div class="icon bg-light rounded-circle p-2">
+                            <i class="fas fa-euro-sign text-success fs-6"></i>
+                        </div>
+                        <div class="value fs-5 fw-bold">
+                            @Model.Amount
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2 col-sm-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Shpenzimet</h6>
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                        <div class="icon bg-light rounded-circle p-2">
+                            <i class="bi bi-credit-card-2-front text-info fs-6"></i>
+                        </div>
+                        <div class="value fs-5 fw-bold">
+                           @Model.Expenses
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2 col-sm-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Banorët</h6>
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                        <div class="icon bg-light rounded-circle p-2">
+                            <i class="fa-solid fa-users text-secondary fs-6"></i>
+                        </div>
+                        <div class="value fs-5 fw-bold">
+                            @Model.Resident
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2 col-sm-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title">Banesat</h6>
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                        <div class="icon bg-light rounded-circle p-2">
+                            <i class="fa-regular fa-building text-warning fs-6"></i>
+                        </div>
+                        <div class="value fs-5 fw-bold">
+                            @Model.Building
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Fitime - Shpenzime</h5>
+            <canvas id="financeChart" style="height: 400px;"></canvas>
+        </div>
+    </div>
 </div>

@@ -16,37 +16,42 @@
     </div>
 
     <div class="card p-4">
-        <table class="table table-bordered custom-table datatable">
+        <table class="table table-bordered custom-table datatable w-100">
             <thead class="thead-dark">
-                <tr>
-                    <th>Kategoria</th>
-                    <th>Metra katror</th>
-                    <th>Cmimi</th>
-                    <th>Aksionet</th>
-                </tr>
+            <tr>
+                <th>Kategoria</th>
+                <th>Metra katror</th>
+                <th>Cmimi</th>
+                <th>Shërbimet</th>
+                <th>Aksionet</th>
+            </tr>
             </thead>
             <tbody>
-                @foreach (var payment in Model)
-                {
-                    <tr>
-                        <td>
-                            <input class="form-control text-center" type="text" id="Kategoria_@payment.Id" value="@payment.Kategoria" />
-                        </td>
-                        <td>
-                            <input class="form-control text-center" type="text" id="MetraKatror_@payment.Id" value="@payment.MetraKatror" />
-                        </td>
-                        <td>
-                            <input class="form-control text-center" type="number" id="Shuma_@payment.Id" value="@payment.Shuma" />
-                        </td>
-                        <td>
-                            <div class="btn btn-group">
-                                <button type="button" class="btn btn-primary edit-payment" data-payment-id="@payment.Id">Ndrysho</button>
-                                <button type="button" class="btn btn-danger delete-payment" data-payment-id="@payment.Id">Fshi</button>
-                            </div>
-                        </td>
-                    </tr>
-                }
+            @foreach (var payment in Model)
+            {
+                <tr>
+                    <td data-label="Kategoria">
+                        <input class="form-control text-center" type="text" id="Kategoria_@payment.Id" value="@payment.Kategoria" />
+                    </td>
+                    <td data-label="Metra katror">
+                        <input class="form-control text-center" type="text" id="MetraKatror_@payment.Id" value="@payment.MetraKatror" />
+                    </td>
+                    <td data-label="Cmimi">
+                        <input class="form-control text-center" type="number" id="Shuma_@payment.Id" value="@payment.Shuma" />
+                    </td>
+                    <td data-label="Shërbimet">
+                        <input class="form-control text-center" readonly type="text" id="Shërbimet_@payment.Services.Name" value="@payment.Services.Name" />
+                    </td>
+                    <td data-label="Aksionet">
+                        <div class="btn btn-group">
+                            <button type="button" class="btn btn-primary edit-payment" data-payment-id="@payment.Id">Ndrysho</button>
+                            <button type="button" class="btn btn-danger delete-payment" data-payment-id="@payment.Id">Fshi</button>
+                        </div>
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>
+
 </div>

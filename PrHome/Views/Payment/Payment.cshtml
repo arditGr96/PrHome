@@ -1,0 +1,427 @@
+﻿@model PrHome.ViewModels.PaymentVM
+
+
+<link rel="stylesheet" href="~/css/paymentDetail.css" asp-append-version="true" />
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="card shadow-lg border-0 rounded-4">
+                <!-- Header -->
+                <div class="card-header bg-primary text-white py-4 rounded-top-4">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-credit-card me-3 fs-4"></i>
+                        <h4 class="mb-0 fw-bold">Regjistro Pagesën</h4>
+                    </div>
+                </div>
+
+                <!-- Form Body -->
+                <div class="card-body p-4">
+                    <form asp-controller="Payment" asp-action="Payment" method="post" id="paymentForm">
+                        <!-- Services and Payment Types Row -->
+                        <div class="row mb-4">
+                            <!-- Services Section -->
+                            <div class="col-md-6 mb-4">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <h6 class="text-primary fw-bold mb-3">
+                                        <i class="fas fa-cogs me-2"></i>Shërbimet
+                                    </h6>
+                                    <div class="row">
+                                        @foreach (var service in Model.Service)
+                                        {
+                                            <div class="col-12 col-sm-6 mb-2">
+                                                <div class="form-check">
+                                                    <input type="checkbox" class="form-check-input"
+                                                           name="SelectedServiceId"
+                                                           value="@service.Value"
+                                                           id="service_@service.Value" />
+                                                    <label class="form-check-label" for="service_@service.Value">
+                                                        @service.Text
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Payment Categories Section -->
+                            <div class="col-md-6 mb-4">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <h6 class="text-primary fw-bold mb-3">
+                                        <i class="fas fa-tags me-2"></i>Lloji i Pagesës
+                                    </h6>
+                                    <div class="row">
+                                        @foreach (var payment in Model.Payment)
+                                        {
+                                            var paymentId = int.Parse(payment.Value);
+                                            <div class="col-12 col-sm-6 mb-2">
+                                                <div class="form-check">
+                                                    <input type="checkbox" class="form-check-input"
+                                                           name="SelectedPaymentId"
+                                                           value="@payment.Value"
+                                                           id="payment_@payment.Value"
+                                                    @(Model.SelectedPaymentIds != null && Model.SelectedPaymentIds.Contains(paymentId) ? "checked" : "") />
+                                                    <label class="form-check-label" for="payment_@payment.Value">
+                                                        @payment.Text
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Building Selection and Payment Method Row -->
+                        <div class="row mb-4">
+                            <!-- Building Selection -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-building me-2 text-primary"></i>Zgjedh Banesën
+                                </label>
+                                <select asp-for="SelectedBuildId" asp-items="Model.Build" class="form-select form-select-lg">
+                                    <option value="">-- Zgjedh Banesën --</option>
+                                </select>
+                            </div>
+
+                            <!-- Payment Method -->
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-wallet me-2 text-primary"></i>Mënyra e Pagesës
+                                </label>
+                                <div class="border rounded-3 p-3">
+                                    <div class="form-check form-check-inline me-4">
+                                        <input class="form-check-input" type="radio" name="PaymentType" value="Kesh" id="paymentTypeKesh"
+                                        @(Model.PaymentType == "Kesh" ? "checked" : "") />
+                                        <label class="form-check-label fw-medium" for="paymentTypeKesh">
+                                            <i class="fas fa-money-bills me-1"></i>Kesh
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="PaymentType" value="Bankar" id="paymentTypeBankar"
+                                        @(Model.PaymentType == "Bankar" ? "checked" : "") />
+                                        <label class="form-check-label fw-medium" for="paymentTypeBankar">
+                                            <i class="fas fa-university me-1"></i>Bankar
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Date Selection and Quantity Row -->
+                        <div class="row mb-4">
+                            <!-- Starting Month Selection -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-calendar-plus me-2 text-primary"></i>Muaji i pagesës
+                                </label>
+                                <select name="StartingMonth" class="form-select form-select-lg" id="startingMonth">
+                                    <option value="">-- Zgjedh Muajin --</option>
+                                    <option value="1">Janar</option>
+                                    <option value="2">Shkurt</option>
+                                    <option value="3">Mars</option>
+                                    <option value="4">Prill</option>
+                                    <option value="5">Maj</option>
+                                    <option value="6">Qershor</option>
+                                    <option value="7">Korrik</option>
+                                    <option value="8">Gusht</option>
+                                    <option value="9">Shtator</option>
+                                    <option value="10">Tetor</option>
+                                    <option value="11">Nëntor</option>
+                                    <option value="12">Dhjetor</option>
+                                </select>
+                            </div>
+
+                            <!-- Starting Year Selection -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-calendar-days me-2 text-primary"></i>Viti i pagesës
+                                </label>
+                                <select name="StartingYear" class="form-select form-select-lg" id="startingYear">
+                                    <option value="">-- Zgjedh Vitin --</option>
+                                    @for (int year = DateTime.Now.Year - 2; year <= DateTime.Now.Year + 2; year++)
+                                    {
+                                        <option value="@year">@year</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- Number of Months -->
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-semibold">
+                                    <i class="fas fa-hashtag me-2 text-primary"></i>Numri i Muajve
+                                </label>
+                                <input asp-for="MonthNumber" type="number" class="form-control form-control-lg" min="1" max="24" placeholder="Sa muaj?" id="monthNumber">
+                            </div>
+                        </div>
+
+                        <!-- Payment Period Display -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="alert alert-info border-0 rounded-3" id="paymentPeriodDisplay" style="display: none;">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Periudha e Pagesës:</strong> 
+                                    <span id="paymentPeriodText"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+                                    <button type="button" class="btn btn-outline-primary btn-lg px-4" id="showInvoiceBtn">
+                                        <i class="fas fa-file-invoice me-2"></i>Faturë
+                                    </button>
+                                    @* <button type="submit" class="btn btn-success btn-lg px-4">
+                                        <i class="fas fa-save me-2"></i>Ruaj Pagesën
+                                    </button> *@
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="max-width: 1000px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="invoiceModalLabel">Fatura</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="invoiceModalBody">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p>Duke ngarkuar faturën...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Mbyll</button>
+                <button class="btn btn-success" id="printInvoiceBtn">Printo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script>
+        function loadInvoice() {
+            var selectedBuildId = document.querySelector('[name="SelectedBuildId"]').value;
+            var monthNr = document.querySelector('[name="MonthNumber"]').value;
+            var startingMonth = document.querySelector('[name="StartingMonth"]').value;
+            var startingYear = document.querySelector('[name="StartingYear"]').value;
+            var paymentType = document.querySelector('[name="PaymentType"]:checked')?.value;
+            var selectedPaymentIds = Array.from(document.querySelectorAll('[name="SelectedPaymentId"]:checked'))
+                .map(cb => cb.value);
+            var selectedServiceIds = Array.from(document.querySelectorAll('[name="SelectedServiceId"]:checked'))
+                .map(s => s.value);
+
+            // Validation
+            if (!selectedBuildId || selectedPaymentIds.length === 0 || !monthNr || !startingMonth || !startingYear) {
+                alert("Ju lutem plotësoni të gjitha fushat para se të shfaqni faturën.");
+                return;
+            }
+
+            // Validate month number
+            if (monthNr < 1 || monthNr > 24) {
+                alert("Numri i muajve duhet të jetë midis 1 dhe 24.");
+                return;
+            }
+
+            // Create form data for POST request
+            var formData = new FormData();
+            formData.append('selectedBuildId', selectedBuildId);
+            formData.append('monthNr', monthNr);
+            formData.append('startingMonth', startingMonth);
+            formData.append('startingYear', startingYear);
+            formData.append('paymentType', paymentType || '');
+
+            // Add arrays properly
+            selectedPaymentIds.forEach(id => formData.append('selectedPaymentId', id));
+            selectedServiceIds.forEach(id => formData.append('selectedServiceId', id));
+
+            // Show loading spinner
+            $("#invoiceModalBody").html(`
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p>Duke ngarkuar faturën...</p>
+                </div>
+            `);
+
+            // Make POST request using fetch
+            fetch('/Payment/PrintInvoicePartial', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                $("#invoiceModalBody").html(html);
+                var modal = new bootstrap.Modal(document.getElementById('invoiceModal'));
+                modal.show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                $("#invoiceModalBody").html(`
+                    <div class="alert alert-danger">
+                        <h4>Gabim!</h4>
+                        <p>Ka ndodhur një gabim gjatë ngarkimit të faturës: ${error.message}</p>
+                    </div>
+                `);
+                var modal = new bootstrap.Modal(document.getElementById('invoiceModal'));
+                modal.show();
+            });
+        }
+
+        // JavaScript to calculate and display payment period
+        function updatePaymentPeriod() {
+            const startingMonth = document.getElementById('startingMonth');
+            const startingYear = document.getElementById('startingYear');
+            const monthNumber = document.getElementById('monthNumber');
+            const paymentPeriodDisplay = document.getElementById('paymentPeriodDisplay');
+            const paymentPeriodText = document.getElementById('paymentPeriodText');
+
+            const monthNames = [
+                'Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor',
+                'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor'
+            ];
+
+            const startMonth = parseInt(startingMonth.value);
+            const startYear = parseInt(startingYear.value);
+            const months = parseInt(monthNumber.value);
+
+            if (startMonth && startYear && months) {
+                // Calculate ending month and year
+                let endMonth = startMonth + months - 1;
+                let endYear = startYear;
+
+                // Handle year overflow
+                while (endMonth > 12) {
+                    endMonth -= 12;
+                    endYear++;
+                }
+
+                const startMonthName = monthNames[startMonth - 1];
+                const endMonthName = monthNames[endMonth - 1];
+
+                let periodText = `${startMonthName} ${startYear}`;
+                if (months > 1) {
+                    if (endYear === startYear) {
+                        periodText += ` deri në ${endMonthName} ${endYear}`;
+                    } else {
+                        periodText += ` deri në ${endMonthName} ${endYear}`;
+                    }
+                }
+                periodText += ` (${months} muaj)`;
+
+                paymentPeriodText.textContent = periodText;
+                paymentPeriodDisplay.style.display = 'block';
+            } else {
+                paymentPeriodDisplay.style.display = 'none';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize payment period calculation
+            const startingMonth = document.getElementById('startingMonth');
+            const startingYear = document.getElementById('startingYear');
+            const monthNumber = document.getElementById('monthNumber');
+
+            if (startingMonth && startingYear && monthNumber) {
+                // Add event listeners for payment period calculation
+                startingMonth.addEventListener('change', updatePaymentPeriod);
+                startingYear.addEventListener('change', updatePaymentPeriod);
+                monthNumber.addEventListener('input', updatePaymentPeriod);
+
+                // Set default current month if not already set
+                if (!startingMonth.value) {
+                    const currentMonth = new Date().getMonth() + 1;
+                    startingMonth.value = currentMonth;
+                }
+
+                // Initial calculation
+                updatePaymentPeriod();
+            }
+
+            // Bind show invoice button
+            var showInvoiceBtn = document.getElementById("showInvoiceBtn");
+            if (showInvoiceBtn) {
+                showInvoiceBtn.addEventListener("click", function () {
+                    loadInvoice();
+                });
+            }
+
+            // Bind print invoice button
+            var printInvoiceBtn = document.getElementById("printInvoiceBtn");
+            if (printInvoiceBtn) {
+                printInvoiceBtn.addEventListener("click", function () {
+                    var printContents = document.getElementById("invoiceModalBody").innerHTML;
+                    var originalContents = document.body.innerHTML;
+                    document.body.innerHTML = printContents;
+                    window.print();
+                    document.body.innerHTML = originalContents;
+                    location.reload(); // Refresh page
+                });
+            }
+
+            // Add form validation on input changes
+            const requiredFields = ['SelectedBuildId', 'StartingMonth', 'StartingYear', 'MonthNumber'];
+            const showInvoiceButton = document.getElementById('showInvoiceBtn');
+
+            function validateForm() {
+                let isValid = true;
+
+                // Check required fields
+                requiredFields.forEach(fieldName => {
+                    const field = document.querySelector(`[name="${fieldName}"]`);
+                    if (!field || !field.value) {
+                        isValid = false;
+                    }
+                });
+
+                // Check if at least one payment type is selected
+                const paymentSelected = document.querySelectorAll('[name="SelectedPaymentId"]:checked').length > 0;
+                if (!paymentSelected) {
+                    isValid = false;
+                }
+
+                // Check if payment method is selected
+                const paymentMethod = document.querySelector('[name="PaymentType"]:checked');
+                if (!paymentMethod) {
+                    isValid = false;
+                }
+
+                // Enable/disable the button
+                if (showInvoiceButton) {
+                    showInvoiceButton.disabled = !isValid;
+                    showInvoiceButton.classList.toggle('btn-outline-primary', !isValid);
+                    showInvoiceButton.classList.toggle('btn-primary', isValid);
+                }
+            }
+
+            // Add event listeners for form validation
+            document.addEventListener('change', validateForm);
+            document.addEventListener('input', validateForm);
+
+            // Initial validation
+            validateForm();
+        });
+    </script>
+}

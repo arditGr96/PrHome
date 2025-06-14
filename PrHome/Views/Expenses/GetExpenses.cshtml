@@ -1,0 +1,69 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<PrHome.Models.Expenses>
+
+<div class="container-fluid">
+    <div class="card p-2 mb-3">
+        <div class="d-flex col-lg-12">
+            <div class="col-lg-10">
+                <h5>Kategorit e pagesave</h5>
+            </div>
+            <div class="col-lg-2">
+                <form action="/Expenses/Create" method="get">
+                    <button type="submit" class="btn btn-primary">Shto</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4">
+        <table class="table table-bordered custom-table datatable">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Lloji i shpenzimit</th>
+                    <th>Shuma</th>
+                    <th>Lloji i pageses</th>
+                    <th>Data</th>
+                    <th>Përshkrimi</th>
+                    <th>Kompletuar</th>
+                    <th>Aksionet</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var expenses in Model)
+                {
+                    <tr>
+                        <td>
+                            <input readonly class="form-control text-center" type="text" id="ExpensesCategory_@expenses.Id" value="@expenses.ExpensesCategory.Name" />
+                        </td>
+                        <td>
+                            <input class="form-control text-center" type="number" id="Amount_@expenses.Id" value="@expenses.Amount" />
+                        </td>
+                        <td>
+                            <input readonly class="form-control text-center" type="text" id="PaymentTyp_@expenses.Id" value="@expenses.PaymentTyp" />
+                        </td>
+                   
+                        <td>  
+                            <input class="form-control text-center" type="date" id="Date_@expenses.Id" value="@expenses.Date.ToString("yyyy-MM-dd")" />  
+                        </td>
+
+                        <td>
+                            <input class="form-control text-center" type="text" id="Descripton_@expenses.Id" value="@expenses.Descripton" />
+                        </td>
+
+                        <td>
+                            <input class="form-control text-center" type="checkbox" id="IsPaid_@expenses.Id" value="@expenses.IsPaid" />
+                        </td>
+                        <td>
+                            <div class="btn btn-group">
+                                <button type="button" class="btn btn-primary edit-expenses" data-expenses-id="@expenses.Id">Ndrysho</button>
+                                <button type="button" class="btn btn-danger delete-expenses" data-expenses-id="@expenses.Id">Fshi</button>
+                            </div>
+                        </td>
+                        
+
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

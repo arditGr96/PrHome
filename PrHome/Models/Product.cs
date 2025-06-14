@@ -10,6 +10,5 @@ namespace PrHome.Models
         public string NrBaneses { get; set; }
         public int Kati { get; set; }
         public float Siperfaqja { get; set; }
-
     }
 }

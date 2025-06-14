@@ -1,0 +1,98 @@
+﻿
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.page {
+    width: 100%;
+    padding: 10mm 10mm;
+    box-sizing: border-box;
+}
+
+.invoice-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.invoice {
+    width: 49%;
+    border: 1px solid #000;
+    padding: 10px;
+    box-sizing: border-box;
+    font-size: 12px;
+}
+
+.invoice-header, .invoice-footer {
+    display: flex;
+    justify-content: space-between;
+}
+
+.company-info, .client-info {
+    width: 48%;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+
+th, td {
+    border: 1px solid #000;
+    padding: 5px;
+    font-size: 0.9em;
+}
+
+.totals {
+    text-align: right;
+    font-weight: bold;
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+.commentsAndStamp{
+    width:100%
+}
+
+
+.comments {
+    width: 50%; 
+    margin-top: 15px;
+    font-size: 0.85em;
+}
+
+.stamp {
+    width: 50%;
+    margin-top: 15px;
+    font-size: 0.9em;
+    padding-right: 0px;
+}
+
+.print-button {
+    margin: 20px;
+}
+
+p{
+    font-size:10px;
+}
+.compact-list {
+    padding-left: 20px; 
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+    .compact-list li {
+        margin-bottom: 4px; 
+    }
+
+        .compact-list li p {
+            margin: 0;
+        }

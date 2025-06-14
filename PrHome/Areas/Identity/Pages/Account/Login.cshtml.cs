@@ -112,17 +112,27 @@ namespace PrHome.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-
                 if (!Input.Email.Contains("@"))
                 {
-                    var user = await _con.Users.Where(x => x.UserName == Input.Email && x.IsActive==true).FirstOrDefaultAsync();
+                    var user = await _con.Users.Where(x => x.UserName == Input.Email && x.IsActive == true).FirstOrDefaultAsync();
                     if (user == null)
                         return LocalRedirect(returnUrl);
 
                     Input.Email = user.Email;
                 }
 
-                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+                // Fetch the user from the database to ensure the email exists and is active  
+                var userFromDb = await _con.Users.FirstOrDefaultAsync(u => u.Email == Input.Email && u.IsActive);
+                if (userFromDb == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Invalid login attempt. User not found or inactive.");
+                    return Page();
+                }
+
+                // Attempt to sign in  
+
+                var result = await _signInManager.PasswordSignInAsync(userFromDb.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
@@ -144,7 +154,7 @@ namespace PrHome.Areas.Identity.Pages.Account
                 }
             }
 
-            // If we got this far, something failed, redisplay form
+            // If we got this far, something failed, redisplay form  
             return Page();
         }
     }

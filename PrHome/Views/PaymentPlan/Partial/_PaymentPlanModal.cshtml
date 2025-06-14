@@ -40,12 +40,12 @@
                         <thead class="thead-dark">
                         <tr>
                             <th>#</th>
-                            <th>Pagesa Mujore</th>
-                            <th>Data</th>
-                            <th>Lloji i pagesës</th>
+                            <th>Lloji i shërbimit</th>
+                            <th>Kategoria e pagesës</th>
+                            <th>Muaji i pagesës</th>
+                            <th>Tipi i pagesës</th>
                             <th>Paguar</th>
                             <th>Data e pagesës</th>
-                            <th>Kompletuar</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -56,20 +56,13 @@
                         {
                             <tr>
                                 <td>@(++index)</td>
-                                <td>@payment.Shuma €</td>
-                                <td>@payment.StartDate.ToString("dd/MM/yyyy")</td>
-                                <td>
-                                    @payment.LlojiIPageses
-                                </td>
-
-                                    <td>@payment.ShumaEPaguar € </td>
-                                    <td>@(payment.DataEPageses.HasValue ? payment.DataEPageses.Value.ToString("dd/MM/yyyy") : "")</td>
-
-                                <td>
-                                    <div class="form-check text-center">
-                                        <input type="checkbox" class="form-check-input" name="isPaid_@payment.Id" @(payment.IsPaid ? "checked" : "")/>
-                                    </div>
-                                </td>
+                                <td>@payment.ServiceName</td>
+                                <td>@payment.PaymentCategory</td>
+                                <td>@payment.StartDate.ToString("MMMM yyyy")</td>
+                                <td>@payment.LlojiIPageses</td>
+                                <td>@payment.ShumaEPaguar € </td>
+                                <td>@payment.DataEPageses</td>
+                                
                             </tr>
                         }
                         </tbody>

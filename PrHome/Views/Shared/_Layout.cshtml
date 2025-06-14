@@ -18,6 +18,11 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
 
 </head>
 <body class="vh-80 m-0">
@@ -108,36 +113,74 @@
                 <!-- Sidebar -->
                 <div class="bg-white border-end h-100 d-flex flex-column position-fixed" style="width: 200px;">
                    
-                    <ul class="nav flex-column p-3 gap-1 overflow-auto">
+                    <ul class="nav flex-column p-1 gap-1 overflow-auto">
                         <li class="nav-item">
-                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Invoice" asp-action="GetInvoice">
+                            <a class="nav-link d-flex align-items-center rounded text-secondary hover-bg-light" asp-controller="Invoice" asp-action="GetInvoice">
                                 <i class="bi bi-file-text me-3"></i>
                                 <span>Kontratat</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Client" asp-action="GetClient">
+                            <a class="nav-link d-flex align-items-center rounded text-secondary hover-bg-light" asp-controller="Client" asp-action="GetClient">
                                 <i class="bi bi-people me-3"></i>
                                 <span>Banorët</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Product" asp-action="GetProduct">
+                            <a class="nav-link d-flex align-items-center rounded text-secondary hover-bg-light" asp-controller="Product" asp-action="GetProduct">
                                 <i class="bi bi-house me-3"></i>
                                 <span>Banesat</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Payment" asp-action="GetPayment">
+                            <a class="nav-link d-flex align-items-center rounded  text-secondary hover-bg-light" asp-controller="Payment" asp-action="GetPayment">
                                 <i class="bi bi-credit-card me-3"></i>
                                 <span>Pagesat</span>
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link d-flex align-items-center rounded p-3 text-secondary hover-bg-light" asp-controller="Status" asp-action="GetStatus">
+                            <a class="nav-link d-flex align-items-center rounded  text-secondary hover-bg-light" asp-controller="Status" asp-action="GetStatus">
                                 <i class="bi bi-info-circle me-3"></i>
                                 <span>Statusi</span>
                             </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded  text-secondary hover-bg-light" asp-controller="Services" asp-action="GetServices">
+                                <i class="bi bi-info-circle me-3"></i>
+                                <span>Shërbimet</span>
+                            </a>
+                        </li>
+                        <hr />
+
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded text-secondary hover-bg-light" asp-controller="Expenses" asp-action="GetExpenses">
+                                <i class="bi bi-file-text me-3"></i>
+                                <span>Shpenzimet</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center rounded text-secondary hover-bg-light" asp-controller="ExpensesCategory" asp-action="GetExpensesCategory">
+                                <i class="bi bi-people me-3"></i>
+                                <span>Lloji i shpenzimeve</span>
+                            </a>
+                        </li>
+                        
+                        <hr />
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center rounded text-secondary hover-bg-light"
+                               href="#" id="raportetDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-file-text me-3"></i>
+                                <span>Raportet</span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="raportetDropdown">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Report" asp-action="GetCashFlow">Shpenzime</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Report" asp-action="GetPaymentType">Të Ardhurat</a>
+                                </li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
@@ -194,6 +237,9 @@
     <script src="~/customJs/payment.js"></script>
     <script src="~/customJs/invoice.js"></script>
     <script src="~/customJs/chip.js"></script>
+    <script src="~/customJs/expensesCategory.js"></script>
+    <script src="~/customJs/expenses.js"></script>
+    <script src="~/customJs/services.js"></script>
 
     <script>
         $(document).ready(function () {

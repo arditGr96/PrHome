@@ -27,20 +27,23 @@ namespace PrHome.Controllers
                         .Include(x => x.Invoice.Clients)
                         .Include(x => x.Invoice.Products)
                         .Include(x => x.Invoice.Status)
+                        .Include(x=>x.Services)
+                        .Include(x=>x.Payment)
                         .Where(x => x.InvoiceId == id)
                         .Select(x => new PaymentPlanVm
                         {
                             Id = x.Id,
                             ShumaEPaguar = x.ShumaEPaguar,
-                            DataEPageses = x.InsertedOn,
+                            DataEPageses = x.InsertedOn.HasValue ? x.InsertedOn.Value.ToString("dd/MM/yyyy") : "",
                             LlojiIPageses = x.LlojiIPagesës.HasValue ? x.LlojiIPagesës.Value.ToString() : null,
                             Pronari = x.Invoice.Clients.Pronari,
                             QeraMarresi = x.Invoice.Clients.QeraMarresi,
                             Banesa = $"{x.Invoice.Products.Bloku}-{x.Invoice.Products.NrBaneses}-{x.Invoice.Products.Kati}",
                             IsPaid = x.IsPaid,
                             Statusi=x.Invoice.Status.Name,
-                            Shuma = x.Shuma,
-                            StartDate = x.StartDate
+                            StartDate = x.StartDate,
+                            ServiceName=x.Services.Name,
+                            PaymentCategory=x.Payment.Kategoria
                         })
                         .ToListAsync();
                     
@@ -77,46 +80,52 @@ namespace PrHome.Controllers
         }
 
 
-        public async Task<IActionResult> InsertSum(int invoiceId, int paymentTyp, float sum)
+        public async Task<IActionResult> InsertSum(
+            int selectedBuildId,
+            int monthNr,
+            DateTime paymentDate,
+            List<string> paymentType,
+            List<int> selectedPaymentId,
+            List<int> selectedServiceId)
         {
             try
             {
-                // Retrieve unpaid payment plans for the specified invoice
-                var unpaidPaymentPlans = await _con.PaymentPlan
-                    .Where(x =>x.InvoiceId== invoiceId && x.IsPaid == false)
-                    .OrderBy(x => x.Id) // Optional: order by Id or another column if necessary
-                    .ToListAsync();
+                // Ensure lists are aligned
+                if (paymentType.Count != selectedPaymentId.Count || paymentType.Count != selectedServiceId.Count)
+                    return BadRequest("Listat nuk përputhen në gjatësi.");
 
-                if (!unpaidPaymentPlans.Any())
-                    return NotFound("Pagesa nuk u plotesua");
+                var invoiceId = await _con.Invoices
+                    .Where(x => x.ProductId == selectedBuildId && x.IsPaid == false)
+                    .Select(x => x.Id)
+                    .FirstOrDefaultAsync();
 
-                if (!Enum.IsDefined(typeof(PaymentTyp), paymentTyp))
-                    return BadRequest("Lloji i pagesës gabim");
+                if (invoiceId == 0)
+                    return BadRequest("Fatura nuk u gjet.");
 
-                foreach (var paymentPlan in unpaidPaymentPlans)
+                for (int i = 0; i < paymentType.Count; i++)
                 {
-                    float remainingAmount = paymentPlan.Shuma - (paymentPlan.ShumaEPaguar ?? 0);
-                    if (sum <= 0) break; 
+                    int paymentId = selectedPaymentId[i];
+                    string type = paymentType[i];
+                    int serviceId = selectedServiceId[i];
 
-                    if (sum >= remainingAmount)
+                    var paymentAmount = await _con.Payments
+                        .Where(x => x.Id == paymentId)
+                        .Select(x => x.Shuma)
+                        .FirstOrDefaultAsync();
+
+                    var plan = new PaymentPlan
                     {
-                        // Full payment for this row
-                        paymentPlan.ShumaEPaguar = paymentPlan.Shuma; 
-                        paymentPlan.IsPaid = true; 
-                        sum -= remainingAmount; 
-                    }
-                    else
-                    {
-                        // Partial payment for this row
-                        paymentPlan.ShumaEPaguar += sum; // Add the remaining sum to the paid amount
-                        sum = 0; // The sum is fully applied
-                    }
+                        InvoiceId = invoiceId,
+                        LlojiIPagesës = Enum.TryParse<PaymentTyp>(type, out var parsedType) ? parsedType : null,
+                        ShumaEPaguar = paymentAmount,
+                        IsPaid = true,
+                        IsDone = false,
+                        StartDate = paymentDate,
+                        InsertedOn = DateTime.Now,
+                        PaymentId = paymentId
+                    };
 
-                    // Update the payment type
-                    paymentPlan.LlojiIPagesës = (PaymentTyp)paymentTyp;
-                    paymentPlan.InsertedOn = DateTime.Now;
-
-                    _con.PaymentPlan.Update(paymentPlan);
+                    _con.PaymentPlan.Add(plan);
                 }
 
                 await _con.SaveChangesAsync();
@@ -128,6 +137,7 @@ namespace PrHome.Controllers
                 return StatusCode(500, "Internal server error: " + e.Message);
             }
         }
+
 
         [HttpGet]
         public async Task<IActionResult> LoadPayPlanStartAndEndDatePartial(int invoiceId)
@@ -163,10 +173,10 @@ namespace PrHome.Controllers
             // Update the invoice based on the new startDate and endDate
             var invoice = await _con.Invoices.Where(x => x.Id == invoiceId).FirstOrDefaultAsync();
 
-            var getShuma = await _con.Payments
-                .Where(x => x.Id == invoice.PaymentId)
-                .Select(x => x.Shuma)
-                .FirstOrDefaultAsync();
+            //var getShuma = await _con.Payments
+            //    .Where(x => x.Id == invoice.PaymentId)
+            //    .Select(x => x.Shuma)
+            //    .FirstOrDefaultAsync();
 
             if (paymentPlans == null || !paymentPlans.Any())
             {
@@ -191,7 +201,6 @@ namespace PrHome.Controllers
                     {
                         InvoiceId = invoiceId,
                         StartDate = newStartDate.AddMonths(1).AddDays(-1), 
-                        Shuma = getShuma,
                         ShumaEPaguar = 0
                     });
                     newStartDate = newStartDate.AddMonths(1);
@@ -209,11 +218,9 @@ namespace PrHome.Controllers
 
             int totalMonths = ((endDate.Year - startDate.Year) * 12) + endDate.Month - startDate.Month + 1;
 
-            var totalShuma = getShuma * totalMonths;
 
             invoice.StartDate = startDate;
             invoice.EndDate = endDate;
-            invoice.Shuma = totalShuma;
 
             _con.Invoices.Update(invoice);
 

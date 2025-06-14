@@ -1,0 +1,28 @@
+﻿@model PrHome.Models.Services
+
+<div class="container py-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body p-0">
+            <h4 class="text-center py-4 mb-0 bg-primary text-white rounded-top">Shto Shërbimin</h4>
+
+            <form asp-action="Create" method="post" class="p-4">
+                <div class="row justify-content-center g-4">
+                    <!-- Status Field -->
+                    <div class="col-md-6">
+                        <div class="form-floating">
+                            <input asp-for="Name" class="form-control" placeholder="Shërbimi" />
+                            <label asp-for="Name" class="text-muted">Shërbimi</label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="col-12 text-center mt-4">
+                        <button type="submit" class="btn btn-primary px-5 rounded-pill">
+                            Shto
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

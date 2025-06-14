@@ -32,41 +32,42 @@
 
     </div>
 
+  
     <div class="card p-4">
-        <table class="table table-bordered custom-table datatable">
+        <table class="table table-bordered custom-table datatable w-100">
             <thead class="thead-dark">
-                <tr>
-                    <th>Bloku</th>
-                    <th>Kati</th>
-                    <th>NrBaneses</th>
-                    <th>Siperfaqja</th>
-                    <th>Aksionet</th>
-                </tr>
+            <tr>
+                <th>Bloku</th>
+                <th>Kati</th>
+                <th>NrBaneses</th>
+                <th>Siperfaqja</th>
+                <th>Aksionet</th>
+            </tr>
             </thead>
             <tbody>
-                @foreach (var product in Model)
-                {
-                    <tr>
-                        <td>
-                            <input class="form-control text-center" id="Bloku_@product.Id" value="@product.Bloku" />
-                        </td>
-                        <td>
-                            <input class="form-control text-center" type="number" id="Kati_@product.Id" value="@product.Kati" />
-                        </td>
-                        <td>
-                            <input class="form-control text-center" id="NrBaneses_@product.Id" value="@product.NrBaneses" />
-                        </td>
-                        <td>
-                            <input class="form-control text-center" type="number" id="Siperfaqja_@product.Id" value="@product.Siperfaqja" />
-                        </td>
-                        <td>
-                            <div class="btn btn-group">
-                                <button type="button" class="btn btn-primary edit-product" data-product-id="@product.Id">Ndrysho</button>
-                                <button class="btn btn-danger delete-product" data-product-id="@product.Id">Fshi</button>
-                            </div>
-                        </td>
-                    </tr>
-                }
+            @foreach (var product in Model)
+            {
+                <tr>
+                    <td data-label="Bloku">
+                        <input class="form-control text-center" id="Bloku_@product.Id" value="@product.Bloku" />
+                    </td>
+                    <td data-label="Kati">
+                        <input class="form-control text-center" type="number" id="Kati_@product.Id" value="@product.Kati" />
+                    </td>
+                    <td data-label="NrBaneses">
+                        <input class="form-control text-center" id="NrBaneses_@product.Id" value="@product.NrBaneses" />
+                    </td>
+                    <td data-label="Siperfaqja">
+                        <input class="form-control text-center" type="number" id="Siperfaqja_@product.Id" value="@product.Siperfaqja" />
+                    </td>
+                    <td data-label="Aksionet">
+                        <div class="btn btn-group">
+                            <button type="button" class="btn btn-primary edit-product" data-product-id="@product.Id">Ndrysho</button>
+                            <button class="btn btn-danger delete-product" data-product-id="@product.Id">Fshi</button>
+                        </div>
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>

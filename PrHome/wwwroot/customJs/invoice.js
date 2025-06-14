@@ -1,47 +1,52 @@
-﻿$(document).ready(function () {
-    // Delete invoice functionality
-    $('.delete-invoice').on('click', function () {
-        var invoiceId = $(this).data('invoice-id');
+﻿document.addEventListener("DOMContentLoaded", function () {
+    const deleteButtons = document.querySelectorAll('.delete-invoice');
 
-        // SweetAlert confirmation dialog
-        Swal.fire({
-            title: 'A jeni të sigurt?',
-            text: 'Kjo do të fshijë kontratën përgjithmonë!',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Po, fshije!',
-            cancelButtonText: 'Jo, anulo!',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // Proceed with deletion if confirmed
-                $.ajax({
-                    url: '/Invoice/Delete', // Ensure this URL is correct
-                    type: 'POST',
-                    data: { id: invoiceId },
-                    success: function (response) {
-                        // Remove the row from the table
-                        $('tr:has(button[data-invoice-id="' + invoiceId + '"])').remove();
+    deleteButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            const invoiceId = button.getAttribute('data-invoice-id');
 
-                        // SweetAlert success message
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Kontrata u fshi!',
-                            text: 'Kontrata është fshirë me sukses.',
-                            confirmButtonText: 'OK'
+            Swal.fire({
+                title: 'A jeni të sigurt?',
+                text: 'Kjo do të fshijë kontratën përgjithmonë!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Po, fshije!',
+                cancelButtonText: 'Jo, anulo!',
+                reverseButtons: true
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    fetch('/Invoice/Delete', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        },
+                        body: `id=${encodeURIComponent(invoiceId)}`
+                    })
+                        .then(function (response) {
+                            if (!response.ok) throw new Error('Server returned an error');
+
+                            // Remove the row from the table
+                            const row = button.closest('tr');
+                            if (row) row.remove();
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Kontrata u fshi!',
+                                text: 'Kontrata është fshirë me sukses.',
+                                confirmButtonText: 'OK'
+                            });
+                        })
+                        .catch(function () {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Gabim',
+                                text: 'Nuk mund të fshihet kontrata. Provo përsëri.',
+                                confirmButtonText: 'OK'
+                            });
                         });
-                    },
-                    error: function () {
-                        // SweetAlert error message
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Gabim',
-                            text: 'Error deleting the contract. Please try again.',
-                            confirmButtonText: 'OK'
-                        });
-                    }
-                });
-            }
+                }
+            });
         });
     });
 });

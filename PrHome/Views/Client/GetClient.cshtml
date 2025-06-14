@@ -33,45 +33,45 @@
 
     </div>
 
+  
     <div class="card p-4">
-        <table class="table table-bordered custom-table datatable">
+        <table class="table table-bordered custom-table datatable w-100">
             <thead class="thead-dark">
-                <tr>
-                    <th>Pronari</th>
-                    <th>Qeramarresi</th>
-                    <th>Tel.</th>
-                    <th>Email</th>
-                    <th>Aksionet</th>
-                </tr>
+            <tr>
+                <th>Pronari</th>
+                <th>Qeramarresi</th>
+                <th>Tel.</th>
+                <th>Email</th>
+                <th>Aksionet</th>
+            </tr>
             </thead>
             <tbody>
-                @foreach (var client in Model)
-                {
-                    <tr>
-                        <td>
-                            <input class="form-control text-center" id="Name_@client.Id" value="@client.Pronari" />
-                            <span class="d-none">@client.Pronari</span>
-                        </td>
-                        <td>
-                            <input class="form-control text-center" id="Qeramarresi_@client.Id" value="@client.QeraMarresi" />
-                            <span class="d-none">@client.QeraMarresi</span>
-                        </td>
-                        <td>
-                            <input class="form-control text-center" id="Number_@client.Id" value="@(client.TelNr)" />
-                            <span class="d-none">@(client.TelNr)</span>
-
-                        </td>
-                        <td>
-                            <input class="form-control text-center" id="Email_@client.Id" value="@(client.Email)" />
-                        </td>
-                        <td>
-                            <div class="btn btn-group">
-                                <button type="button" class="btn btn-primary edit-client" data-client-id="@client.Id">Ndrysho</button>
-                                <button type="button" class="btn btn-danger delete-client" data-client-id="@client.Id">Fshi</button>
-                            </div>
-                        </td>
-                    </tr>
-                }
+            @foreach (var client in Model)
+            {
+                <tr>
+                    <td data-label="Pronari">
+                        <input class="form-control text-center" id="Name_@client.Id" value="@client.Pronari" />
+                        <span class="d-none">@client.Pronari</span>
+                    </td>
+                    <td data-label="Qeramarresi">
+                        <input class="form-control text-center" id="Qeramarresi_@client.Id" value="@client.QeraMarresi" />
+                        <span class="d-none">@client.QeraMarresi</span>
+                    </td>
+                    <td data-label="Tel.">
+                        <input class="form-control text-center" id="Number_@client.Id" value="@(client.TelNr)" />
+                        <span class="d-none">@(client.TelNr)</span>
+                    </td>
+                    <td data-label="Email">
+                        <input class="form-control text-center" id="Email_@client.Id" value="@(client.Email)" />
+                    </td>
+                    <td data-label="Aksionet">
+                        <div class="btn btn-group">
+                            <button type="button" class="btn btn-primary edit-client" data-client-id="@client.Id">Ndrysho</button>
+                            <button type="button" class="btn btn-danger delete-client" data-client-id="@client.Id">Fshi</button>
+                        </div>
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>

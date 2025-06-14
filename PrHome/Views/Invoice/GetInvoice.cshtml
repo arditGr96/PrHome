@@ -52,7 +52,10 @@
     <div class="p-2">
         <!-- Bootstrap Tabs -->
         <div class="form-control p-3 mb-2">
-                
+            <form method="get" asp-controller="Payment" asp-action="Payment" class="d-flex justify-content-center">
+                <button type="submit" class="btn btn-secondary w-75  m-4">Bëjë pagesën</button>
+            </form>
+
                 <div class="mb-3 ">
                     <ul class="nav nav-tabs justify-content-center border-bottom gap-4" id="contractTabs" role="tablist">
                         <li class="nav-item">
@@ -73,202 +76,76 @@
             <div class="tab-content" id="contractTabContent">
                 <!-- Paid Tab -->
                 <div class="tab-pane fade show active mt-3" id="paid" role="tabpanel" aria-labelledby="paid-tab">
-                    <table class="table table-responsive table-bordered custom-table datatable">
-                        <thead class="thead-dark">
+                
+                    <table class="table table-bordered table-striped w-100 datatable">
+                        <thead class="thead-dark text-center">
                             <tr>
                                 <th>Bloku - Banesa</th>
                                 <th>Pronari</th>
-                                <th>Qeramarrësi</th>
                                 <th>Çipat</th>
                                 <th>Statusi</th>
-                                <th>Pageses</th>
+                                <th>Kategoria e fundit e pagesës</th>
                                 <th>Data Fillim-Mbarim</th>
                                 <th>Data e fundit</th>
-                                <th>Totali i pageses</th>
                                 <th>Paguar</th>
-                                <th>Borxhi</th>
+                                <th>Borxh</th>
                                 <th>Aksionet</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var el in Model.Where(x => x.PaymentPlans.Any(p => p.IsPaid == true && p.StartDate.Month == currentMonth && p.StartDate.Year == currentYear)))
+                            @foreach (var el in Model)
                             {
-                                var produkti = el.Invoice.Products;
-                                var client = el.Invoice.Clients;
-                                var status = el.Invoice.Status;
-                                var pagesa = el.Invoice.Payment;
+                                var endDateStr = el.EndDate?.ToString("dd/MM/yyyy") ?? "";
+                                var lastPayment = el.LastPaymentDate?.ToString("dd/MM/yyyy") ?? "";
 
-                                var shumaEpaguar = el.PaymentPlans.GroupBy(x => x.InvoiceId)
-                                .Select(g => g.Sum(x => x.ShumaEPaguar))
-                                .FirstOrDefault();
-
-                                var shumaTotal = el.PaymentPlans
-                                .GroupBy(x => x.InvoiceId)
-                                .Select(g => g.Sum(x => x.Shuma))
-                                .FirstOrDefault();
-
-                                var dataEFunditePageses = el.PaymentPlans
-                                .Where(x => x.IsPaid)
-                                .OrderByDescending(x => x.StartDate)
-                                .FirstOrDefault()?.StartDate;
-
-                                var dataEFundit = el.PaymentPlans
-                                .LastOrDefault()?.StartDate;
-
-                                <tr>
-                                    <td>@produkti.Bloku - @produkti.NrBaneses/@produkti.Kati/@produkti.Siperfaqja</td>
-                                    <td>@client.Pronari</td>
-                                    <td>@client.QeraMarresi</td>
-
-                                    <td class="btn-like-td" onclick="openChipModal('@produkti.Id')">
-                                        @el.ChipCount
-                                    </td>
-
-                                    <td>@status.Name</td>
-                                    <td>@pagesa.Kategoria</td>
-
-                                    <td class="btn-like-td" onclick="openDateModal('@el.Invoice.Id')">
-                                        @($"{el.Invoice.StartDate.ToShortDateString()} - {dataEFundit?.ToShortDateString()}")
-                                    </td>
-
-                                    <td>@dataEFunditePageses?.ToShortDateString()</td>
-
-                                    <td>@shumaTotal€</td>
-
-                                    <td>@(shumaEpaguar.HasValue ? shumaEpaguar.Value : 0)€</td>
-
-                                    <td>@(shumaTotal - (shumaEpaguar.HasValue ? shumaEpaguar.Value : 0))€</td>
+                                <tr class="text-center">
+                                    <td>@el.BuildName</td>
+                                    <td>@el.ClientName</td>
+                                    <td>@el.ChipCount</td>
+                                    <td>@el.StatusName</td>
+                                    <td>@el.LastPaymentCategory</td> <!-- You can insert real value if available -->
                                     <td>
-                                        <div class="btn-group d-flex flex-column">
-                                            <button type="button" class="btn btn-primary btn-sm show-payment-plan mb-1" data-invoice-id="@el.Invoice.Id">Detaje</button>
-                                            <button type="button" class="btn btn-secondary btn-sm show-pay-plan mb-1" data-invoice-id="@el.Invoice.Id">Paguaj</button>
-                                            <button type="button" class="btn btn-danger btn-sm delete-invoice" data-invoice-id="@el.Invoice.Id">Fshi</button>
+                                        @el.StartDate.ToString("dd/MM/yyyy") - @endDateStr
+                                    </td>
+                                    <td>@lastPayment</td>
+                                    <td>@el.TotalPayed €</td>
+                                    <td>@el.TotalDue €</td>
+                                    <td class="text-center">
+                                        <div class="d-flex row justify-content-center w-75 m-2 gap-2">
+                                            <button type="button" class="btn btn-primary btn-sm show-payment-plan" data-invoice-id="@el.InvoiceId">Detaje</button>
+                                            <button type="button" class="btn btn-danger btn-sm delete-invoice" data-invoice-id="@el.InvoiceId">Fshi</button>
                                         </div>
                                     </td>
-                                </tr>
 
-                                totalShuma += shumaTotal;
-                                totalShumaEpaguar += shumaEpaguar ?? 0;
-                                totalBorxhi += shumaTotal - (shumaEpaguar ?? 0);
+                                </tr>
                             }
                         </tbody>
-                        <tfoot>
+                        <tfoot class="text-center font-weight-bold">
                             <tr>
-                                <td colspan="8"></td>
-                                <td>Totali i shumës</td>
-                                <td>Totali i pagesës</td>
-                                <td>Totali i borxhit</td>
+                                <td colspan="7" class="text-end">Totali i shumës</td>
+                                <td>@totalShuma €</td>
+                                <td></td>
                             </tr>
                             <tr>
-                                <td colspan="8"></td>
-                                <td>@totalShuma€</td>
-                                <td>@totalShumaEpaguar€</td>
-                                <td>@totalBorxhi€</td>
+                                <td colspan="7" class="text-end">Totali i pagesës</td>
+                                <td>@totalShumaEpaguar €</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="7" class="text-end">Totali i borxhit</td>
+                                <td>@totalBorxhi €</td>
+                                <td></td>
                             </tr>
                         </tfoot>
                     </table>
+
+
                 </div>
 
-                <!-- Unpaid Tab -->
-                <div class="tab-pane fade mt-3" id="unpaid" role="tabpanel" aria-labelledby="unpaid-tab">
-                    <table class="table  table-bordered custom-table datatable">
-                        <thead class="thead-dark">
-                            <tr>
-                                <th>Bloku - Banesa</th>
-                                <th>Pronari</th>
-                                <th>Qeramarrësi</th>
-                                <th>Çipat</th>
-                                <th>Statusi</th>
-                                <th>Pageses</th>
-                                <th>Data Fillim-Mbarim</th>
-                                <th>Data e fundit</th>
-                                <th>Totali i pageses</th>
-                                <th>Paguar</th>
-                                <th>Borxhi</th>
-                                <th>Aksionet</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var el in Model.Where(x => x.PaymentPlans.Any(p => p.IsPaid == false && p.StartDate.Month == currentMonth && p.StartDate.Year == currentYear)))
-                            {
-                                var produkti = el.Invoice.Products;
-                                var client = el.Invoice.Clients;
-                                var status = el.Invoice.Status;
-                                var pagesa = el.Invoice.Payment;
-
-                                var shumaEpaguar = el.PaymentPlans.GroupBy(x => x.InvoiceId)
-                                .Select(g => g.Sum(x => x.ShumaEPaguar))
-                                .FirstOrDefault();
-
-                                var dataEFunditePageses = el.PaymentPlans
-                                .Where(x => x.IsPaid)
-                                .OrderByDescending(x => x.StartDate)
-                                .FirstOrDefault()?.StartDate;
-
-                                var shumaTotal = el.PaymentPlans
-                                .GroupBy(x => x.InvoiceId)
-                                .Select(g => g.Sum(x => x.Shuma))
-                                .FirstOrDefault();
-
-
-                                var dataEFundit = el.PaymentPlans
-                                .LastOrDefault()?.StartDate;
-
-                                <tr>
-                                    <td>@produkti.Bloku - @produkti.NrBaneses/@produkti.Kati/@produkti.Siperfaqja</td>
-                                    <td>@client.Pronari</td>
-                                    <td>@client.QeraMarresi</td>
-
-                                    <td class="btn-like-td" onclick="openChipModal('@(produkti.Id)')">
-                                        @el.ChipCount
-                                    </td>
-
-                                    <td>@status.Name</td>
-                                    <td>@pagesa.Kategoria</td>
-
-
-                                    <td class="btn-like-td" onclick="openDateModal('@el.Invoice.Id')">
-                                        @($"{el.Invoice.StartDate.ToShortDateString()} - {dataEFundit?.ToShortDateString()}")
-                                    </td>
-
-                                    <td>@dataEFunditePageses?.ToShortDateString()</td>
-                                    <td>@shumaTotal€</td>
-                                    <td>@(shumaEpaguar.HasValue ? shumaEpaguar.Value : 0)€</td>
-                                    <td>@(shumaTotal - (shumaEpaguar.HasValue ? shumaEpaguar.Value : 0))€</td>
-                                    <td>
-                                        <div class="btn-group d-flex flex-column">
-                                            <button type="button" class="btn btn-primary btn-sm show-payment-plan mb-1" data-invoice-id="@el.Invoice.Id">Detaje</button>
-                                            <button type="button" class="btn btn-secondary btn-sm show-pay-plan mb-1" data-invoice-id="@el.Invoice.Id">Paguaj</button>
-                                            <button type="button" class="btn btn-danger btn-sm delete-invoice" data-invoice-id="@el.Invoice.Id">Fshi</button>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                totalShumaUnPaid += shumaTotal;
-                                totalShumaEpaguarUnPaid += shumaEpaguar ?? 0;
-                                totalBorxhiUnPaid += shumaTotal - (shumaEpaguar ?? 0);
-                            }
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="8"></td>
-                                <td>Totali i shumës</td>
-                                <td>Totali i pagesës</td>
-                                <td>Totali i borxhit</td>
-                            </tr>
-                            <tr>
-                                <td colspan="8"></td>
-                                <td>@totalShumaUnPaid€</td>
-                                <td>@totalShumaEpaguarUnPaid€</td>
-                                <td>@totalBorxhiUnPaid€</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
         </div>
     </div>
 </div>
-
+</div>
 <div class="modal fade" id="chipModal" tabindex="-1" role="dialog" aria-labelledby="chipModalLabel" aria-hidden="true">
 </div>
 
@@ -278,7 +155,7 @@
 
 <div id="dateModal"></div>
 
-
+<script src="~/customJs/invoice.js"></script>
 
 @section Scripts {
     <script>
