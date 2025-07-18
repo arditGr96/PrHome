@@ -8,7 +8,7 @@
 
         public int Invoices { get; set; }
 
-        public Decimal Amount { get; set; }
+        public float Amount { get; set; }
 
         public Decimal Expenses { get; set; }
 

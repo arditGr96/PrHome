@@ -1,0 +1,46 @@
+﻿@model List<PrHome.Models.Object>
+
+@{
+    ViewData["Title"] = "Our Objects";
+}
+
+<div class="row">
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var obj in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 position-relative modern">
+                    <form asp-action="GetInvoice" asp-controller="Invoice" method="get" class="w-100 h-100 d-flex flex-column">
+                        <input type="hidden" name="objectId" value="@obj.Id" />
+
+                        @* @if (!string.IsNullOrEmpty(obj.ImageUrl))
+                        {
+                            <div class="card-img-container">
+                                <img src="@obj.ImageUrl" class="card-img-top" alt="@obj.Name">
+                            </div>
+                        } *@
+
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div>
+                                <h5 class="card-title">@obj.Name</h5>
+                            </div>
+                            <button type="submit" class="stretched-link invisible-button">
+                                <span class="visually-hidden">View Details for @obj.Name</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+                <h4 class="alert-heading">Nothing to see here yet!</h4>
+                <p>We're still curating our collection. Please check back soon.</p>
+            </div>
+        </div>
+    }
+</div>

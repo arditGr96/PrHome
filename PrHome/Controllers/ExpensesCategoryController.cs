@@ -15,21 +15,30 @@ namespace PrHome.Controllers
             _con = con;
         }
 
-        public async Task<IActionResult> GetExpensesCategory()
+        public async Task<IActionResult> GetExpensesCategory(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var expensesCategory = await _con.ExpensesCategory.ToListAsync();
           return View(expensesCategory);
         }
 
         [HttpGet]
-        public IActionResult Create()
+        public IActionResult Create(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             return View(new ExpensesCategory());
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(ExpensesCategory category)
+        public async Task<IActionResult> Create(ExpensesCategory category, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             if (!ModelState.IsValid)
             {
                 return View(category);
@@ -43,8 +52,11 @@ namespace PrHome.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, string name)
+        public async Task<IActionResult> Edit(int id, string name, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var category = await _con.ExpensesCategory.FirstOrDefaultAsync(x => x.Id == id);
             if (category == null) return NotFound();
 
@@ -56,8 +68,11 @@ namespace PrHome.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var category = await _con.ExpensesCategory.FindAsync(id);
             if (category == null) return NotFound();
 

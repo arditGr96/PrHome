@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PrHome.Models;
+using Object = PrHome.Models.Object;
 
 namespace PrHome.Data
 {
@@ -13,6 +14,7 @@ namespace PrHome.Data
 
 
         public DbSet<Expenses> Expenses { get; set; }
+        public DbSet<Object> Object { get; set; }
         public DbSet<Services> Services { get; set; }
         public DbSet<ExpensesCategory> ExpensesCategory { get; set; }
         public DbSet<Invoice> Invoices { get; set; }

@@ -15,8 +15,11 @@ namespace PrHome.Controllers
             _con = con;
         }
 
-        public async Task<IActionResult> GetStatus()
+        public async Task<IActionResult> GetStatus(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var status = await _con.Status.ToListAsync();
             return View(status);
         }

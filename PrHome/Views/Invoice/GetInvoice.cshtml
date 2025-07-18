@@ -1,6 +1,10 @@
 ﻿@model List<PrHome.ViewModels.InvoiceDetailsViewModel>
 
+
+
 @{
+    var objectId = TempData["CurrentObjectId"] ?? null;
+    var product = ViewBag.ProductList;
     float totalShuma = 0;  // Total of all invoices
     float totalShumaEpaguar = 0;  // Total of all paid amounts
     float totalBorxhi = 0;  // Total of all unpaid amounts
@@ -12,140 +16,96 @@
     var currentYear = DateTime.Now.Year;
 }
 
-<div class="container-fluid" >
-    
-    <div class="card p-4 mb-5 rounded-3">
-        <!-- Header with border -->
-        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
-            <h5 class="text-dark mb-0">Kontratat</h5>
-            <form action="CreatePost" method="post">
-                <button type="submit" class="btn btn-outline-primary btn-sm">
-                    <i class="fas fa-plus"></i> Shto
-                </button>
+
+<div class="container-fluid py-4">
+    <div class="card border-0 rounded-5 shadow-modern mt-5 mb-2">
+        <div class="card-body p-3 p-lg-4">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom-subtle">
+                <h5 class="text-dark fw-bold mb-0">Kontratat</h5>
+                    <input type="hidden" value="@objectId" name="objectId"/>
+                    <a asp-controller="Invoice" asp-action="Create" asp-route-objectId="@objectId" class="btn btn-primary d-flex align-items-center gap-2 rounded-pill px-3 py-1 shadow-sm animate-hover"> 
+                <i class="fas fa-plus"></i> Shto Kontratë
+                </a>
+            </div>
+
+            <form method="get" asp-action="GetInvoice" asp-controller="Invoice" >
+                <input type="hidden" name="objectId" value="@objectId" /> 
+
+                <div class="row g-3 align-items-end mb-3">
+                    <div class="col-lg-3 col-md-6 col-sm-12">
+                        <label for="startDate" class="form-label text-muted fw-semibold">Data e fillimit</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control form-control-sm rounded-pill custom-focus-ring"/>
+                    </div>
+                    <div class="col-lg-3 col-md-6 col-sm-12">
+                        <label for="endDate" class="form-label text-muted fw-semibold">Data e mbarimit</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control form-control-sm rounded-pill custom-focus-ring"/>
+                    </div>
+                    <div class="col-lg-4 col-md-8 col-sm-12">
+                        <label for="entryBuild" class="form-label text-muted fw-semibold">Zgjidh Blokun</label>
+                        <select id="entryBuild" name="entryBuild" class="form-select form-select-sm rounded-pill custom-focus-ring">
+                            @* Changed form-select-lg to form-select-sm *@
+                            <option value="" selected disabled>Zgjidh Bllokun</option>
+                            @foreach (var item in ViewBag.ProductList as List<SelectListItem>)
+                            {
+                                <option value="@item.Value">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-4 col-sm-12 d-grid">
+                        <button type="submit" class="btn btn-info btn-sm rounded-pill shadow-sm animate-hover">
+                            @* Changed btn-lg to btn-sm *@
+                            <i class="fas fa-search me-2"></i> Filtro
+                        </button>
+                    </div>
+                </div>
             </form>
         </div>
+    </div>
 
-        <!-- Form -->
-        <form method="get" asp-action="GetInvoice" asp-controller="Invoice">
-            <div class="row justify-content-center g-4">
-                <!-- Start Date on the Left (Smaller) -->
-                <div class="col-lg-6 col-sm-6">
-                    <label for="startDate" class="form-label text-muted">Data e fillimit</label>
-                    <input type="date" id="startDate" name="startDate" class="form-control form-control-md shadow-sm" />
-                </div>
-                <!-- End Date on the Right (Smaller) -->
-                <div class="col-lg-6 col-sm-6">
-                    <label for="endDate" class="form-label text-muted">Data e mbarimit</label>
-                    <input type="date" id="endDate" name="endDate" class="form-control form-control-md shadow-sm" />
+    <div class="card border-0 rounded-5 shadow-modern">
+        <div class="card-body p-3 p-lg-4">
+            <div class="d-flex justify-content-center mb-4">
+                <a asp-controller="Payment" asp-action="Payment" class="btn btn-secondary w-75 rounded-pill shadow-sm animate-hover">
+                    Bëjë pagesën
+                </a>
+            </div>
+
+            <div class="d-flex justify-content-center mb-4">
+                <ul class="nav nav-pills custom-tabs gap-2" id="contractTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active px-3 py-1 rounded-pill shadow-sm animate-hover" id="paid-tab" data-bs-toggle="tab" data-bs-target="#paid" type="button" role="tab" aria-controls="paid" aria-selected="true">
+                            <i class="fas fa-check-circle me-2"></i> Paguar
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link px-3 py-1 rounded-pill shadow-sm animate-hover" id="unpaid-tab" data-bs-toggle="tab" data-bs-target="#unpaid" type="button" role="tab" aria-controls="unpaid" aria-selected="false">
+                            <i class="fas fa-times-circle me-2"></i> Pa Paguar
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="contractTabContent">
+                <div class="tab-pane fade show active mt-3" id="paid" role="tabpanel" aria-labelledby="paid-tab">
+                    @{
+                        var paidItems = Model?.Where(el => el.TotalDue == 0).ToList();
+                    }
+                    @Html.Partial("PartialViews/_ContractTablePartial", paidItems)
                 </div>
 
-                <!-- Center Button (Smaller) -->
-                <div class="col-lg-2 col-sm-12 d-flex justify-content-center align-items-center">
-                    <button type="submit" class="btn btn-info btn-md w-75">
-                        <i class="fas fa-search"></i> Filtro
-                    </button>
+                <div class="tab-pane fade mt-3" id="unpaid" role="tabpanel" aria-labelledby="unpaid-tab">
+                    @{
+                        var unpaidItems = Model?.Where(el => el.TotalDue > 0).ToList();
+                    }
+                    @Html.Partial("PartialViews/_ContractTablePartial", unpaidItems)
                 </div>
             </div>
-        </form>
-    </div>
-
-    <div class="p-2">
-        <!-- Bootstrap Tabs -->
-        <div class="form-control p-3 mb-2">
-            <form method="get" asp-controller="Payment" asp-action="Payment" class="d-flex justify-content-center">
-                <button type="submit" class="btn btn-secondary w-75  m-4">Bëjë pagesën</button>
-            </form>
-
-                <div class="mb-3 ">
-                    <ul class="nav nav-tabs justify-content-center border-bottom gap-4" id="contractTabs" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active px-4 py-2" id="paid-tab" data-toggle="tab" href="#paid" role="tab" aria-controls="paid" aria-selected="true">
-                                <i class="fas fa-check-circle"></i> Paguar
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link px-4 py-2" id="unpaid-tab" data-toggle="tab" href="#unpaid" role="tab" aria-controls="unpaid" aria-selected="false">
-                                <i class="fas fa-times-circle"></i> Pa Paguar
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-
-            <!-- Tab Content -->
-            <div class="tab-content" id="contractTabContent">
-                <!-- Paid Tab -->
-                <div class="tab-pane fade show active mt-3" id="paid" role="tabpanel" aria-labelledby="paid-tab">
-                
-                    <table class="table table-bordered table-striped w-100 datatable">
-                        <thead class="thead-dark text-center">
-                            <tr>
-                                <th>Bloku - Banesa</th>
-                                <th>Pronari</th>
-                                <th>Çipat</th>
-                                <th>Statusi</th>
-                                <th>Kategoria e fundit e pagesës</th>
-                                <th>Data Fillim-Mbarim</th>
-                                <th>Data e fundit</th>
-                                <th>Paguar</th>
-                                <th>Borxh</th>
-                                <th>Aksionet</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var el in Model)
-                            {
-                                var endDateStr = el.EndDate?.ToString("dd/MM/yyyy") ?? "";
-                                var lastPayment = el.LastPaymentDate?.ToString("dd/MM/yyyy") ?? "";
-
-                                <tr class="text-center">
-                                    <td>@el.BuildName</td>
-                                    <td>@el.ClientName</td>
-                                    <td>@el.ChipCount</td>
-                                    <td>@el.StatusName</td>
-                                    <td>@el.LastPaymentCategory</td> <!-- You can insert real value if available -->
-                                    <td>
-                                        @el.StartDate.ToString("dd/MM/yyyy") - @endDateStr
-                                    </td>
-                                    <td>@lastPayment</td>
-                                    <td>@el.TotalPayed €</td>
-                                    <td>@el.TotalDue €</td>
-                                    <td class="text-center">
-                                        <div class="d-flex row justify-content-center w-75 m-2 gap-2">
-                                            <button type="button" class="btn btn-primary btn-sm show-payment-plan" data-invoice-id="@el.InvoiceId">Detaje</button>
-                                            <button type="button" class="btn btn-danger btn-sm delete-invoice" data-invoice-id="@el.InvoiceId">Fshi</button>
-                                        </div>
-                                    </td>
-
-                                </tr>
-                            }
-                        </tbody>
-                        <tfoot class="text-center font-weight-bold">
-                            <tr>
-                                <td colspan="7" class="text-end">Totali i shumës</td>
-                                <td>@totalShuma €</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td colspan="7" class="text-end">Totali i pagesës</td>
-                                <td>@totalShumaEpaguar €</td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td colspan="7" class="text-end">Totali i borxhit</td>
-                                <td>@totalBorxhi €</td>
-                                <td></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-
-
-                </div>
-
         </div>
     </div>
 </div>
-</div>
+
+
 <div class="modal fade" id="chipModal" tabindex="-1" role="dialog" aria-labelledby="chipModalLabel" aria-hidden="true">
 </div>
 
@@ -158,6 +118,178 @@
 <script src="~/customJs/invoice.js"></script>
 
 @section Scripts {
+    <script>
+        function adjustAllDataTables() {
+            const tables = document.querySelectorAll('.datatable');
+            if (!tables || tables.length === 0) return;
+
+            tables.forEach(function (table) {
+                if (window.jQuery && $.fn.DataTable && $.fn.DataTable.isDataTable(table)) {
+                    const dt = $(table).DataTable();
+                    dt.columns.adjust();
+                    if (dt.responsive && typeof dt.responsive.recalc === "function") {
+                        dt.responsive.recalc();
+                    }
+                }
+            });
+        }
+
+        const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
+        tabButtons.forEach(function (btn) {
+            btn.addEventListener('shown.bs.tab', function () {
+                adjustAllDataTables();
+            });
+        });
+    </script>
+
+
+    <script>
+        function deletePaymentPlan(id) {
+            Swal.fire({
+                title: 'Jeni të sigurt?', // Are you sure?
+                text: "Kjo pagesë do të fshihet përgjithmonë!", // This payment will be deleted permanently!
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d', // Bootstrap secondary color
+                confirmButtonText: 'Po, fshije!', // Yes, delete it!
+                cancelButtonText: 'Anulo' // Cancel
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Get the anti-forgery token
+                    var antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+                    fetch(`/PaymentPlan/Delete/${id}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': antiForgeryToken
+                        },
+                        body: JSON.stringify({ id: id })
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            // Use SweetAlert2 for success
+                            Swal.fire(
+                                'Fshirë!', // Deleted!
+                                'Pagesa u fshi me sukses.', // The payment was successfully deleted.
+                                'success'
+                            ).then(() => {
+                                // Find the button within the modal context and remove its row
+                                // Since this is a modal, the original button might be gone if the modal reloads content
+                                // A better approach is to reload the modal content or the entire table
+                                // For now, let's simulate removal if the table is static
+                                const rowToRemove = document.querySelector(`button[onclick="deletePaymentPlan(${id})"]`).closest('tr');
+                                if (rowToRemove) {
+                                    rowToRemove.remove();
+                                }
+                                // Optionally, if the table is inside the modal and the modal content can be reloaded:
+                                // Refresh the modal content here if it's dynamically loaded, e.g.,
+                                // $('#paymentPlanModal').modal('hide'); // Hide modal
+                                // loadNewPaymentPlansTable(); // Function to reload table data or the entire modal
+                            });
+                        } else if (response.status === 400) {
+                            Swal.fire(
+                                'Gabim!', // Error!
+                                'Kërkesë e pavlefshme. Refreshoni faqen dhe provoni sërish.', // Invalid request. Refresh the page and try again.
+                                'error'
+                            );
+                        } else if (response.status === 404) {
+                            Swal.fire(
+                                'Gabim!', // Error!
+                                'Plani i pagesës nuk u gjet.', // Payment plan not found.
+                                'error'
+                            );
+                        } else {
+                            Swal.fire(
+                                'Gabim!', // Error!
+                                'Diçka shkoi keq gjatë fshirjes së pagesës.', // Something went wrong while deleting the payment.
+                                'error'
+                            );
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Fetch error:', error);
+                        Swal.fire(
+                            'Gabim!', // Error!
+                            'Gabim rrjeti. Ju lutemi provoni sërish.', // Network error. Please try again.
+                            'error'
+                        );
+                    });
+                }
+            });
+        }
+    </script>
+  
+
+    <script>
+    function submitUnpaidForm(productId) {
+        fetch('/Payment/UnPaidPrintInvoicePartial', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: `selectedBuildId=${productId}`
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+            return response.text(); 
+        })
+        .then(html => {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+
+            printWindow.onload = () => {
+                printWindow.focus();
+                printWindow.print();
+            };
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+        });
+    }
+</script>
+
+    <script>
+    function submitPaidForm(productId) {
+        fetch('/Payment/PaidPrintInvoicePartial', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: `selectedBuildId=${productId}`
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+            return response.text(); 
+        })
+        .then(html => {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.open();
+            printWindow.document.write(html);
+            printWindow.document.close();
+
+            printWindow.onload = () => {
+                printWindow.focus();
+                printWindow.print();
+            };
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+        });
+    }
+</script>
+    
+    
+
     <script>
         function openChipModal(productId) {
             if (!productId) return; // Guard clause

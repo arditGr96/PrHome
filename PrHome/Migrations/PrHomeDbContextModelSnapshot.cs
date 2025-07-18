@@ -285,6 +285,56 @@ namespace PrHome.Migrations
                     b.ToTable("Clients");
                 });
 
+            modelBuilder.Entity("PrHome.Models.Expenses", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descripton")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ExpensesCategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PaymentTyp")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpensesCategoryId");
+
+                    b.ToTable("Expenses");
+                });
+
+            modelBuilder.Entity("PrHome.Models.ExpensesCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ExpensesCategory");
+                });
+
             modelBuilder.Entity("PrHome.Models.Invoice", b =>
                 {
                     b.Property<int>("Id")
@@ -296,17 +346,14 @@ namespace PrHome.Migrations
                     b.Property<int>("ClientId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTime?>("EndDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PaymentId")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
-
-                    b.Property<float>("Shuma")
-                        .HasColumnType("real");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -318,13 +365,28 @@ namespace PrHome.Migrations
 
                     b.HasIndex("ClientId");
 
-                    b.HasIndex("PaymentId");
-
                     b.HasIndex("ProductId");
 
                     b.HasIndex("StatusId");
 
                     b.ToTable("Invoices");
+                });
+
+            modelBuilder.Entity("PrHome.Models.Object", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Objects");
                 });
 
             modelBuilder.Entity("PrHome.Models.Payment", b =>
@@ -335,6 +397,9 @@ namespace PrHome.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Kategoria")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -343,10 +408,15 @@ namespace PrHome.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
                     b.Property<float>("Shuma")
                         .HasColumnType("real");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
 
                     b.ToTable("Payments");
                 });
@@ -374,8 +444,11 @@ namespace PrHome.Migrations
                     b.Property<int?>("LlojiIPagesës")
                         .HasColumnType("int");
 
-                    b.Property<float>("Shuma")
-                        .HasColumnType("real");
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
 
                     b.Property<float?>("ShumaEPaguar")
                         .HasColumnType("real");
@@ -386,6 +459,10 @@ namespace PrHome.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("InvoiceId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("ServiceId");
 
                     b.ToTable("PaymentPlan");
                 });
@@ -409,12 +486,34 @@ namespace PrHome.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ObjectId")
+                        .HasColumnType("int");
+
                     b.Property<float>("Siperfaqja")
                         .HasColumnType("real");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ObjectId");
+
                     b.ToTable("Product");
+                });
+
+            modelBuilder.Entity("PrHome.Models.Services", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Services");
                 });
 
             modelBuilder.Entity("PrHome.Models.Status", b =>
@@ -512,17 +611,22 @@ namespace PrHome.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("PrHome.Models.Expenses", b =>
+                {
+                    b.HasOne("PrHome.Models.ExpensesCategory", "ExpensesCategory")
+                        .WithMany()
+                        .HasForeignKey("ExpensesCategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExpensesCategory");
+                });
+
             modelBuilder.Entity("PrHome.Models.Invoice", b =>
                 {
                     b.HasOne("PrHome.Models.Client", "Clients")
                         .WithMany()
                         .HasForeignKey("ClientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PrHome.Models.Payment", "Payment")
-                        .WithMany()
-                        .HasForeignKey("PaymentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -540,11 +644,20 @@ namespace PrHome.Migrations
 
                     b.Navigation("Clients");
 
-                    b.Navigation("Payment");
-
                     b.Navigation("Products");
 
                     b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("PrHome.Models.Payment", b =>
+                {
+                    b.HasOne("PrHome.Models.Services", "Services")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Services");
                 });
 
             modelBuilder.Entity("PrHome.Models.PaymentPlan", b =>
@@ -555,7 +668,32 @@ namespace PrHome.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PrHome.Models.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PrHome.Models.Services", "Services")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Invoice");
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("PrHome.Models.Product", b =>
+                {
+                    b.HasOne("PrHome.Models.Object", "Object")
+                        .WithMany()
+                        .HasForeignKey("ObjectId");
+
+                    b.Navigation("Object");
                 });
 #pragma warning restore 612, 618
         }

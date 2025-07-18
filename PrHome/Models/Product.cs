@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PrHome.Models
 {
@@ -10,5 +11,10 @@ namespace PrHome.Models
         public string NrBaneses { get; set; }
         public int Kati { get; set; }
         public float Siperfaqja { get; set; }
+
+        public int? ObjectId { get; set; }
+        [ForeignKey("ObjectId")]
+        public Object Object { get; set; }
+
     }
 }

@@ -1,41 +1,38 @@
-﻿@model PrHome.ViewModels.PaymentVM
+﻿@using System.Globalization
+@model PrHome.ViewModels.PaymentVM
 
 
 <link rel="stylesheet" href="~/css/paymentDetail.css" asp-append-version="true" />
 
-<div class="container my-5">
+<div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-12 col-lg-10">
+        <div class="col-12 col-md-10 col-lg-8 mt-5"> 
             <div class="card shadow-lg border-0 rounded-4">
-                <!-- Header -->
-                <div class="card-header bg-primary text-white py-4 rounded-top-4">
+                <div class="card-header bg-primary text-white py-3 rounded-top-4"> 
                     <div class="d-flex align-items-center">
-                        <i class="fas fa-credit-card me-3 fs-4"></i>
-                        <h4 class="mb-0 fw-bold">Regjistro Pagesën</h4>
+                        <i class="fas fa-credit-card me-3 fs-5"></i>
+                        <h4 class="mb-0 fw-bold fs-5">Regjistro Pagesën</h4> 
                     </div>
                 </div>
 
-                <!-- Form Body -->
-                <div class="card-body p-4">
+                <div class="card-body p-3 p-md-4"> 
                     <form asp-controller="Payment" asp-action="Payment" method="post" id="paymentForm">
-                        <!-- Services and Payment Types Row -->
-                        <div class="row mb-4">
-                            <!-- Services Section -->
-                            <div class="col-md-6 mb-4">
-                                <div class="border rounded-3 p-3 h-100">
-                                    <h6 class="text-primary fw-bold mb-3">
+                        <div class="row g-3 mb-4"> 
+                            <div class="col-md-6">
+                                <div class="border rounded-4 p-3 h-100"> 
+                                    <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
                                         <i class="fas fa-cogs me-2"></i>Shërbimet
                                     </h6>
-                                    <div class="row">
+                                    <div class="row g-2">
                                         @foreach (var service in Model.Service)
                                         {
-                                            <div class="col-12 col-sm-6 mb-2">
-                                                <div class="form-check">
+                                            <div class="col-12 col-sm-6">
+                                                <div class="form-check form-check-custom p-2"> 
                                                     <input type="checkbox" class="form-check-input"
                                                            name="SelectedServiceId"
                                                            value="@service.Value"
                                                            id="service_@service.Value" />
-                                                    <label class="form-check-label" for="service_@service.Value">
+                                                    <label class="form-check-label ms-2 fw-medium" for="service_@service.Value">
                                                         @service.Text
                                                     </label>
                                                 </div>
@@ -45,24 +42,23 @@
                                 </div>
                             </div>
 
-                            <!-- Payment Categories Section -->
-                            <div class="col-md-6 mb-4">
-                                <div class="border rounded-3 p-3 h-100">
-                                    <h6 class="text-primary fw-bold mb-3">
+                            <div class="col-md-6">
+                                <div class="border rounded-4 p-3 h-100"> 
+                                    <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
                                         <i class="fas fa-tags me-2"></i>Lloji i Pagesës
                                     </h6>
-                                    <div class="row">
+                                    <div class="row g-2">
                                         @foreach (var payment in Model.Payment)
                                         {
                                             var paymentId = int.Parse(payment.Value);
-                                            <div class="col-12 col-sm-6 mb-2">
-                                                <div class="form-check">
+                                            <div class="col-12 col-sm-6">
+                                                <div class="form-check form-check-custom p-2"> 
                                                     <input type="checkbox" class="form-check-input"
                                                            name="SelectedPaymentId"
                                                            value="@payment.Value"
                                                            id="payment_@payment.Value"
-                                                    @(Model.SelectedPaymentIds != null && Model.SelectedPaymentIds.Contains(paymentId) ? "checked" : "") />
-                                                    <label class="form-check-label" for="payment_@payment.Value">
+                                                           @(Model.SelectedPaymentIds != null && Model.SelectedPaymentIds.Contains(paymentId) ? "checked" : "") />
+                                                    <label class="form-check-label ms-2 fw-medium" for="payment_@payment.Value">
                                                         @payment.Text
                                                     </label>
                                                 </div>
@@ -73,34 +69,31 @@
                             </div>
                         </div>
 
-                        <!-- Building Selection and Payment Method Row -->
-                        <div class="row mb-4">
-                            <!-- Building Selection -->
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">
+                        <div class="row g-3 mb-4"> 
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold mb-2">
                                     <i class="fas fa-building me-2 text-primary"></i>Zgjedh Banesën
                                 </label>
-                                <select asp-for="SelectedBuildId" asp-items="Model.Build" class="form-select form-select-lg">
+                                <select asp-for="SelectedBuildId" asp-items="Model.Build" class="form-select custom-select-focus" data-bs-theme="light">
                                     <option value="">-- Zgjedh Banesën --</option>
                                 </select>
                             </div>
 
-                            <!-- Payment Method -->
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold mb-2">
                                     <i class="fas fa-wallet me-2 text-primary"></i>Mënyra e Pagesës
                                 </label>
-                                <div class="border rounded-3 p-3">
-                                    <div class="form-check form-check-inline me-4">
+                                <div class="border rounded-4 p-2 d-flex flex-wrap gap-3"> 
+                                    <div class="form-check form-check-inline form-check-radio-custom">
                                         <input class="form-check-input" type="radio" name="PaymentType" value="Kesh" id="paymentTypeKesh"
-                                        @(Model.PaymentType == "Kesh" ? "checked" : "") />
+                                               @(Model.PaymentType == "Kesh" ? "checked" : "") />
                                         <label class="form-check-label fw-medium" for="paymentTypeKesh">
                                             <i class="fas fa-money-bills me-1"></i>Kesh
                                         </label>
                                     </div>
-                                    <div class="form-check form-check-inline">
+                                    <div class="form-check form-check-inline form-check-radio-custom">
                                         <input class="form-check-input" type="radio" name="PaymentType" value="Bankar" id="paymentTypeBankar"
-                                        @(Model.PaymentType == "Bankar" ? "checked" : "") />
+                                               @(Model.PaymentType == "Bankar" ? "checked" : "") />
                                         <label class="form-check-label fw-medium" for="paymentTypeBankar">
                                             <i class="fas fa-university me-1"></i>Bankar
                                         </label>
@@ -109,36 +102,29 @@
                             </div>
                         </div>
 
-                        <!-- Date Selection and Quantity Row -->
-                        <div class="row mb-4">
-                            <!-- Starting Month Selection -->
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label fw-semibold">
+                        <div class="row g-3 mb-4"> 
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold mb-2">
                                     <i class="fas fa-calendar-plus me-2 text-primary"></i>Muaji i pagesës
                                 </label>
-                                <select name="StartingMonth" class="form-select form-select-lg" id="startingMonth">
+                                <select name="StartingMonth" class="form-select custom-select-focus" id="startingMonth" data-bs-theme="light">
                                     <option value="">-- Zgjedh Muajin --</option>
-                                    <option value="1">Janar</option>
-                                    <option value="2">Shkurt</option>
-                                    <option value="3">Mars</option>
-                                    <option value="4">Prill</option>
-                                    <option value="5">Maj</option>
-                                    <option value="6">Qershor</option>
-                                    <option value="7">Korrik</option>
-                                    <option value="8">Gusht</option>
-                                    <option value="9">Shtator</option>
-                                    <option value="10">Tetor</option>
-                                    <option value="11">Nëntor</option>
-                                    <option value="12">Dhjetor</option>
+                                    @foreach (var monthIndex in Enumerable.Range(1, 12))
+                                    {
+                                      CultureInfo albanianCulture = new CultureInfo("sq-AL");
+                                        string monthName = albanianCulture.DateTimeFormat.GetMonthName(monthIndex);
+                                        string capitalizedMonthName = albanianCulture.TextInfo.ToTitleCase(monthName);
+                                      
+                                        <option value="@monthIndex">@capitalizedMonthName</option>
+                                    }
                                 </select>
                             </div>
 
-                            <!-- Starting Year Selection -->
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label fw-semibold">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold mb-2">
                                     <i class="fas fa-calendar-days me-2 text-primary"></i>Viti i pagesës
                                 </label>
-                                <select name="StartingYear" class="form-select form-select-lg" id="startingYear">
+                                <select name="StartingYear" class="form-select custom-select-focus" id="startingYear" data-bs-theme="light">
                                     <option value="">-- Zgjedh Vitin --</option>
                                     @for (int year = DateTime.Now.Year - 2; year <= DateTime.Now.Year + 2; year++)
                                     {
@@ -147,40 +133,39 @@
                                 </select>
                             </div>
 
-                            <!-- Number of Months -->
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label fw-semibold">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold mb-2">
                                     <i class="fas fa-hashtag me-2 text-primary"></i>Numri i Muajve
                                 </label>
-                                <input asp-for="MonthNumber" type="number" class="form-control form-control-lg" min="1" max="24" placeholder="Sa muaj?" id="monthNumber">
+                                <input asp-for="MonthNumber" type="number" class="form-control custom-input-focus" min="1" max="24" placeholder="Sa muaj?" id="monthNumber" data-bs-theme="light">
                             </div>
                         </div>
 
-                        <!-- Payment Period Display -->
-                        <div class="row mb-4">
+                        <div class="row mb-4"> 
                             <div class="col-12">
-                                <div class="alert alert-info border-0 rounded-3" id="paymentPeriodDisplay" style="display: none;">
+                                <div class="alert alert-info border-0 rounded-4 py-2" id="paymentPeriodDisplay" style="display: none;">
                                     <i class="fas fa-info-circle me-2"></i>
-                                    <strong>Periudha e Pagesës:</strong> 
+                                    <strong>Periudha e Pagesës:</strong>
                                     <span id="paymentPeriodText"></span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Action Buttons -->
                         <div class="row">
                             <div class="col-12">
-                                <div class="d-flex justify-content-end gap-3 pt-3 border-top">
-                                    <button type="button" class="btn btn-outline-primary btn-lg px-4" id="showInvoiceBtn">
+                                <div class="d-flex justify-content-end gap-3 pt-3 border-top border-secondary-subtle"> 
+                                    <button type="button" class="btn btn-outline-primary px-3 py-1" id="showInvoiceBtn">
                                         <i class="fas fa-file-invoice me-2"></i>Faturë
                                     </button>
-                                    @* <button type="submit" class="btn btn-success btn-lg px-4">
-                                        <i class="fas fa-save me-2"></i>Ruaj Pagesën
-                                    </button> *@
+                                  
+                                    
+                                    <button type="button" class="btn btn-outline-primary px-3 py-1" id="showInvoiceBtn">
+                                        <i class="fas fa-file-invoice me-2"></i>Faturë e rregullt
+                                    </button>
+
                                 </div>
                             </div>
                         </div>
-
                     </form>
                 </div>
             </div>
@@ -188,30 +173,29 @@
     </div>
 </div>
 
-<!-- Modal -->
 <div class="modal fade" id="invoiceModal" tabindex="-1" aria-labelledby="invoiceModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" style="max-width: 1000px;">
-        <div class="modal-content">
-            <div class="modal-header">
+    <div class="modal-dialog modal-lg modal-dialog-centered"> {{-- Changed modal-xl to modal-lg for a smaller modal --}}
+        <div class="modal-content rounded-4 shadow-lg">
+            <div class="modal-header bg-primary text-white rounded-top-4 py-3"> 
                 <h5 class="modal-title" id="invoiceModalLabel">Fatura</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="invoiceModalBody">
-                <div class="text-center">
-                    <div class="spinner-border" role="status">
+            <div class="modal-body p-3" id="invoiceModalBody"> 
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
                         <span class="visually-hidden">Loading...</span>
                     </div>
-                    <p>Duke ngarkuar faturën...</p>
+                    <p class="mt-3 text-muted">Duke ngarkuar faturën...</p>
                 </div>
             </div>
-            <div class="modal-footer">
-
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Mbyll</button>
-                <button class="btn btn-success" id="printInvoiceBtn">Printo</button>
+            <div class="modal-footer py-2 px-3"> 
+                <button class="btn btn-secondary px-3 py-1" data-bs-dismiss="modal">Mbyll</button> 
+                <button class="btn btn-success px-3 py-1" id="printInvoiceBtn">Printo</button>
             </div>
         </div>
     </div>
 </div>
+
 
 @section Scripts
 {

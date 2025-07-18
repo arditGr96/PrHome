@@ -16,6 +16,7 @@ namespace PrHome.ViewModels
         public DateTime? LastPaymentDate { get; set; }
         public float TotalPayed { get; set; }
         public float TotalDue { get; set; }
+        public float TotalService { get; set; }
 
         public List<PaymentPlan>? PaymentPlans { get; set; }
         public int ChipCount{get; set; }

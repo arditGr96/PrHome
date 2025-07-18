@@ -15,8 +15,11 @@ namespace PrHome.Controllers
             _con = con;
         }
 
-        public async Task<IActionResult> GetServices()
+        public async Task<IActionResult> GetServices(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var status = await _con.Services.ToListAsync();
             return View(status);
         }

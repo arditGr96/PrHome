@@ -16,8 +16,11 @@ namespace PrHome.Controllers
         {
             _con = con;
         }
-        public async Task<IActionResult> GetProduct()
+        public async Task<IActionResult> GetProduct(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var getProduct = await _con.Product.ToListAsync();
 
             return View(getProduct);

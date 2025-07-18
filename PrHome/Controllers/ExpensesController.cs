@@ -22,8 +22,12 @@ namespace PrHome.Controllers
         public async Task<IActionResult> GetExpenses(
             DateTime? startDate,
             DateTime? endDate,
-            int? categoryId)
+            int? categoryId,
+            int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var expenses = await _con.Expenses
                 .Include(x => x.ExpensesCategory)
                 .ToListAsync();
@@ -31,8 +35,11 @@ namespace PrHome.Controllers
         }
 
         [HttpGet]
-        public IActionResult Create()
+        public IActionResult Create(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var viewModel = new ExpensesCreateViewModel
             {
                 ExpensesCategory = _con.ExpensesCategory
@@ -49,8 +56,11 @@ namespace PrHome.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> CreatePost(ExpensesCreateViewModel model)
+        public async Task<IActionResult> CreatePost(ExpensesCreateViewModel model, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             if (ModelState.IsValid)
             {
                 var expense = new Expenses
@@ -87,8 +97,11 @@ namespace PrHome.Controllers
             Decimal amount,
             DateTime date,
             int categoryId,
-            bool isPaid)
+            bool isPaid,
+            int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
 
             try
             {
@@ -122,8 +135,11 @@ namespace PrHome.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             ExpensesController expensesController = this;
             Expenses async = await expensesController._con.Expenses.FindAsync((object)id);
             if (async == null)

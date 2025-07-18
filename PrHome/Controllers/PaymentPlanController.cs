@@ -138,6 +138,22 @@ namespace PrHome.Controllers
             }
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var item = await _con.PaymentPlan.FindAsync(id);
+            if (item != null)
+            {
+                _con.PaymentPlan.Remove(item);
+                await _con.SaveChangesAsync();
+                return Ok();
+            }
+            return NotFound();
+        }
+
+
+
 
         [HttpGet]
         public async Task<IActionResult> LoadPayPlanStartAndEndDatePartial(int invoiceId)

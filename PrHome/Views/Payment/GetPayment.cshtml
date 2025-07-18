@@ -32,19 +32,23 @@
                 <tr>
                     <td data-label="Kategoria">
                         <input class="form-control text-center" type="text" id="Kategoria_@payment.Id" value="@payment.Kategoria" />
+                        <span class="d-none">@payment.Kategoria</span>
                     </td>
                     <td data-label="Metra katror">
                         <input class="form-control text-center" type="text" id="MetraKatror_@payment.Id" value="@payment.MetraKatror" />
+                        <span class="d-none">@payment.MetraKatror</span>
                     </td>
                     <td data-label="Cmimi">
                         <input class="form-control text-center" type="number" id="Shuma_@payment.Id" value="@payment.Shuma" />
+                        <span class="d-none">@payment.Shuma</span>
                     </td>
                     <td data-label="Shërbimet">
                         <input class="form-control text-center" readonly type="text" id="Shërbimet_@payment.Services.Name" value="@payment.Services.Name" />
+                        <span class="d-none">@payment.Services.Name</span>
                     </td>
                     <td data-label="Aksionet">
-                        <div class="btn btn-group">
-                            <button type="button" class="btn btn-primary edit-payment" data-payment-id="@payment.Id">Ndrysho</button>
+                        <div class="btn-group d-flex flex-column flex-sm-row">
+                            <button type="button" class="btn btn-primary edit-payment mb-2 mb-sm-0" data-payment-id="@payment.Id">Ndrysho</button>
                             <button type="button" class="btn btn-danger delete-payment" data-payment-id="@payment.Id">Fshi</button>
                         </div>
                     </td>

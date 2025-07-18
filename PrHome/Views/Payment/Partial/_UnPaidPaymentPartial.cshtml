@@ -1,0 +1,91 @@
+﻿@model PrHome.ViewModels.PaymentDetailsVM
+<link rel="stylesheet" href="~/css/paymentDetail.css" asp-append-version="true" />
+
+
+                <div class="page">
+                    <div class="invoice-container">
+                        @for (int i = 0; i < 2; i++)
+                        {
+                            <div class="invoice">
+                                <div class="unpaid-watermark">PA PAGUAR!</div>
+                                <div class="unpaid-watermark2">PA PAGUAR!</div>
+                                <div style="display:flex; justify-content:center">
+                                    <img src="@Url.Content("~/images/prHome.png")" style="width:100px; height:100px; jus" alt="PR Home Logo"/>
+                                </div>
+
+                                <div class="invoice-header">
+                                    <div class="company-info">
+                                        <p><strong>KOMPANIA / ADRESA</strong></p>
+                                        <p>
+                                            PR Home<br/>
+                                            Kompleksi Prishtina Stars,<br/>
+                                            Emshir, H.B nr.19,<br/>
+                                            Phone: +383 44 191009
+                                        </p>
+                                        <p>
+                                            Emri i bankës: <strong>PriBank</strong><br/>
+                                            Numri i llogarisë: <strong>2410130100098197</strong>
+                                        </p>
+                                    </div>
+
+                                    <div class="client-info">
+                                        <p><strong>FATURË</strong></p>
+                                        <p>
+                                            Fatura #: <strong>@Model.InvoiceNumber</strong><br/>
+                                            Data e pagesës: <strong>@Model.PaymentDate.ToString("dd/MM/yyyy")</strong><br/>
+                                            Lloji i pagesës: <strong>@Model.PaymentType</strong><br/>
+                                            Konsumatori: <strong>@Model.CustomerName</strong><br/>
+                                            Njesia nr: <strong>@Model.UnitNumber</strong>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <table>
+                                    <thead>
+                                    <tr>
+                                        <th>Përshkrimi</th>
+                                        <th>Muaj</th>
+                                        <th>Sasi</th>
+                                        <th>Çmimi</th>
+                                        <th>Shuma</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach (var item in Model.ServiceLineItems)
+                                    {
+                                        <tr>
+                                            <td>@item.ServiceName</td>
+                                            <td>@Model.StartingMonth @Model.StartingYear - @Model.EndingMonth @Model.EndingYear</td>
+                                            <td>@item.Quantity</td>
+                                            <td>@item.Price €</td>
+                                            <td>@item.Amount €</td>
+                                        </tr>
+                                    }
+                                    </tbody>
+                                </table>
+
+                                <div class="totals">
+                                    TOTAL: @Model.Amount €
+                                </div>
+
+                                <div class="row commentsAndStamp">
+                                    <div class="col-md-6 comments">
+                                        <p><strong>Komente:</strong></p>
+                                        <ol class="compact-list">
+                                            <li>Pagesa mund të bëhet përmes bankës apo në zyren tonë</li>
+                                            <li>Kjo faturë kopjohet për të dyja palët</li>
+                                            <li>Për çdo kërkesë apo informatë ju lutem drejtohuni në zyrë</li>
+                                        </ol>
+                                    </div>
+                                    <div class="col-md-6 stamp">
+                                        <p>Vula dhe nënshkrimi:</p>
+                                        <b>PR Home Sh.p.k</b>
+                                    </div>
+                                </div>
+
+                                <p><strong>Faleminderit për bashkëpunimin tuaj!</strong></p>
+                            </div>
+                        }
+                    </div>
+                </div>
+        

@@ -1,86 +1,117 @@
-﻿@model List<PrHome.ViewModels.PaymentPlanVm>
+﻿@using System.Globalization
+@model List<PrHome.ViewModels.PaymentPlanVm>
+@Html.AntiForgeryToken()
 
-<div class="modal fade" id="paymentPlanModal" tabindex="-1" role="dialog" aria-labelledby="paymentPlanModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document" style="max-width: 75%;">
+@{
+    int index = 1;
+}
+
+<div class="modal fade justify-content-center" id="paymentPlanModal" tabindex="-1" role="dialog" aria-labelledby="paymentPlanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg justify-content-center" role="document" style="max-width: 75%;">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="paymentPlanModalLabel">
-                    Plan pagesa e: @Model.FirstOrDefault().Pronari - @Model.FirstOrDefault().QeraMarresi
-
-                </h5>
-               
+                <h5 class="modal-title" id="paymentPlanModalLabel">Detajet e Planit të Pagesës</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                
-                
-                <div class="d-flex justify-content-center">
-                    <table class="table table-bordered w-50 custom-info-table ">
-                        <thead>
-                        <tr>
-                            <th>Pronari</th>
-                            <th>Qera Marrësi</th>
-                            <th>Banesa</th>
-                            <th>Statusi</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td>@Model.FirstOrDefault()?.Pronari</td>
-                            <td>@Model.FirstOrDefault()?.QeraMarresi</td>
-                            <td>@Model.FirstOrDefault()?.Banesa</td>
-                            <td>@Model.FirstOrDefault()?.Statusi</td>
-                        </tr>
-                        </tbody>
-                    </table>
+
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body p-3">
+                        <table id="infoTable" class="table table-borderless mb-0">
+                            @* Make sure this ID is correct *@
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Pronari</th>
+                                    <th>Qera Marrësi</th>
+                                    <th>Banesa</th>
+                                    <th>Statusi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    <tr>
+                                        <td>@Model.FirstOrDefault()?.Pronari</td>
+                                        <td>@Model.FirstOrDefault()?.QeraMarresi</td>
+                                        <td>@Model.FirstOrDefault()?.Banesa</td>
+                                        <td>
+                                            <span class="badge @(Model.FirstOrDefault()?.Statusi == "Active" ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis") rounded-pill px-3 py-2">
+                                                @Model.FirstOrDefault()?.Statusi
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Nuk u gjetën detaje pagese.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                @if (Model.Any())
+                @if (Model != null && Model.Any())
                 {
-                    <table class="table custom-table datatablePayment">
-                        <thead class="thead-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Lloji i shërbimit</th>
-                            <th>Kategoria e pagesës</th>
-                            <th>Muaji i pagesës</th>
-                            <th>Tipi i pagesës</th>
-                            <th>Paguar</th>
-                            <th>Data e pagesës</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @{
-                            int index = 0;
-                        }
-                        @foreach (var payment in Model)
-                        {
-                            <tr>
-                                <td>@(++index)</td>
-                                <td>@payment.ServiceName</td>
-                                <td>@payment.PaymentCategory</td>
-                                <td>@payment.StartDate.ToString("MMMM yyyy")</td>
-                                <td>@payment.LlojiIPageses</td>
-                                <td>@payment.ShumaEPaguar € </td>
-                                <td>@payment.DataEPageses</td>
-                                
-                            </tr>
-                        }
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table id="paymentPlanDataTable" class="table table-hover datatablePayment align-middle mb-0 custom-datatable-modern w-100">
+                            @* Make sure this ID is correct *@
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th scope="col">Lloji i Shërbimit</th>
+                                    <th scope="col">Kategoria e Pagesës</th>
+                                    <th scope="col">Muaji i Pagesës</th>
+                                    <th scope="col">Tipi i Pagesës</th>
+                                    <th scope="col" class="text-end">Paguar</th>
+                                    <th scope="col">Data e Pagesës</th>
+                                    <th scope="col" class="text-center">Komanda</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var payment in Model)
+                                    {
+                                        if (payment != null)
+                                        {
+                                            <tr class="table-row-card">
+                                                <td data-label="#" class="fw-semibold text-primary">@(index++)</td>
+                                                <td data-label="Lloji i shërbimit">@payment.ServiceName?.ToString()</td>
+                                                <td data-label="Kategoria e pagesës">@payment.PaymentCategory?.ToString()</td>
+                                                <td data-label="Muaji i pagesës">
+                                                    @(payment.StartDate.HasValue ? new CultureInfo("sq-AL").TextInfo.ToTitleCase(new CultureInfo("sq-AL").DateTimeFormat.GetMonthName(payment.StartDate.Value.Month)) : "N/A")
+                                                </td>
+                                                <td data-label="Tipi i pagesës">@payment.LlojiIPageses?.ToString()</td>
+                                                <td data-label="Paguar" class="text-end fw-semibold text-success">
+                                                    @(payment.ShumaEPaguar?.ToString("N2") ?? "0.00") €
+                                                </td>
+                                                <td data-label="Data e pagesës">
+                                                    @(payment.DataEPageses)
+                                                </td>
+                                                <td data-label="Komanda" class="text-center">
+                                                    <div class="d-flex justify-content-center gap-2">
+                                                        <button class="btn btn-sm btn-danger" onclick="deletePaymentPlan(@(payment.Id))">
+                                                            <i class="fas fa-trash-alt me-1"></i> Fshi
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 }
                 else
                 {
-                    <div class="alert alert-warning text-center" role="alert">
-                        No payment plans found for this invoice.
+                    <div class="alert alert-warning text-center mt-3" role="alert">
+                        Nuk u gjetën plane pagesash për këtë faturë.
                     </div>
                 }
+
             </div>
-            
         </div>
     </div>
 </div>
-@section Scripts
-{
-  
-}
-

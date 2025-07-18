@@ -19,9 +19,12 @@ namespace PrHome.Controllers
         {
             _con = con;
         }
-
-        public async Task<IActionResult> GetInvoice(DateTime? startDate, DateTime? endDate)
+        [HttpGet]
+        public async Task<IActionResult> GetInvoice(DateTime? startDate, DateTime? endDate, string entryBuild, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             InvoiceController invoiceController = this;
             if (!startDate.HasValue || !endDate.HasValue)
             {
@@ -52,17 +55,35 @@ namespace PrHome.Controllers
                 endDate = new DateTime?(new DateTime(year3, month3, day2));
             }
 
+            var productList = _con.Product
+                .Where(x=>x.ObjectId== objectId)
+                .ToList() 
+                .GroupBy(p => p.Bloku)
+                .Select(g => new SelectListItem
+                {
+                    Value = g.First().Bloku.ToString(),
+                    Text = g.Key
+                })
+                .ToList();
+
+            ViewBag.ProductList = productList;
+
+
             var invoices = await _con.Invoices
-             .Include(i => i.Products)
-             .Include(i => i.Clients)
-             .Include(i => i.Status)
-             .GroupJoin(
-                 _con.PaymentPlan.Include(p => p.Payment),
-                 invoice => invoice.Id,
-                 payment => payment.InvoiceId,
-                 (invoice, payments) => new { Invoice = invoice, Payments = payments }
-             )
-             .ToListAsync();
+                .Include(i => i.Products)
+                .ThenInclude(x=>x.Object)
+                .Include(i => i.Clients)
+                .Include(i => i.Status)
+                .Where(x => (entryBuild == null || x.Products.Bloku == entryBuild) 
+                            && x.Products.ObjectId == objectId)
+                .GroupJoin(
+                    _con.PaymentPlan.Include(p => p.Payment),
+                    invoice => invoice.Id,
+                    payment => payment.InvoiceId,
+                    (invoice, payments) => new { Invoice = invoice, Payments = payments }
+                )
+                .ToListAsync();
+
 
             var invoiceDetails = invoices.Select(x =>
             {
@@ -71,7 +92,9 @@ namespace PrHome.Controllers
                     .OrderByDescending(p => p.StartDate)
                     .ToList();
 
+
                 var lastPaid = paidPayments
+                    .Where(x=>x.ServiceId==3)
                         .FirstOrDefault();
 
                 DateTime lastPaidDate = lastPaid?.StartDate ?? x.Invoice.StartDate;
@@ -85,7 +108,8 @@ namespace PrHome.Controllers
                 float monthlyPayment = lastPaid?.Payment?.Shuma ?? 0;
                 float expectedAmount = monthsDue * monthlyPayment;
                 float totalPaid = x.Payments.Sum(p => p.ShumaEPaguar ?? 0);
-                float amountDue = expectedAmount - totalPaid;
+                float totalAmount = x.Payments.Where(x => x.ServiceId == 3).Sum(p => p.ShumaEPaguar ?? 0);
+                float amountDue = expectedAmount - totalAmount;
 
                 return new InvoiceDetailsViewModel
                 {
@@ -99,7 +123,8 @@ namespace PrHome.Controllers
                     StartDate = x.Invoice.StartDate,
                     LastPaymentDate = lastPaidDate,
                     TotalPayed = totalPaid,
-                    TotalDue = expectedAmount
+                    TotalDue = expectedAmount,
+                    TotalService= totalAmount
                 };
             }).ToList();
 
@@ -110,82 +135,72 @@ namespace PrHome.Controllers
 
 
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create(int objectId)
         {
-            return (IActionResult)this.View((object)new InvoiceViewModel()
+
+            TempData["CurrentObjectId"] = objectId;
+
+            var vm = new InvoiceViewModel
             {
-                Payments = this._con.Payments.ToList<Payment>().Select<Payment, SelectListItem>((Func<Payment, SelectListItem>)(x =>
+                Payments = _con.Payments.Select(x => new SelectListItem
                 {
-                    return new SelectListItem()
-                    {
-                        Value = x.Id.ToString(),
-                        Text = $"{x.Kategoria}-{x.MetraKatror} : {x.Shuma}E"
-                    };
-                })),
-                Status = this._con.Status.ToList<Status>().Select<Status, SelectListItem>((Func<Status, SelectListItem>)(x => new SelectListItem()
+                    Value = x.Id.ToString(),
+                    Text = $"{x.Kategoria}-{x.MetraKatror} : {x.Shuma}E"
+                }),
+                Status = _con.Status.Select(x => new SelectListItem
                 {
                     Value = x.Id.ToString(),
                     Text = x.Name ?? ""
-                })),
-                Products = this._con.Product.ToList<Product>().Select<Product, SelectListItem>((Func<Product, SelectListItem>)(x =>
+                }),
+                Products = _con.Product.Select(x => new SelectListItem
                 {
-                    return new SelectListItem()
-                    {
-                        Value = x.Id.ToString(),
-                        Text = $"{x.Bloku}-{x.NrBaneses}-{x.Kati}"
-                    };
-                })),
-                Clients = this._con.Clients.ToList<Client>().Select<Client, SelectListItem>((Func<Client, SelectListItem>)(x => new SelectListItem()
+                    Value = x.Id.ToString(),
+                    Text = $"{x.Bloku}-{x.NrBaneses}-{x.Kati}"
+                }),
+                Clients = _con.Clients.Select(x => new SelectListItem
                 {
                     Value = x.Id.ToString(),
                     Text = x.Pronari ?? ""
-                }))
-            });
+                })
+            };
+            return View(vm);
         }
 
+
         [HttpPost]
-        public async Task<IActionResult> CreatePost(
-          int selectedProduct,
-          int selectedStatus,
-          int selectedClient,
-          DateTime startDate,
-          DateTime endDate)
+        [ValidateAntiForgeryToken] // Highly recommended for POST actions
+        public async Task<IActionResult> Create(
+            int selectedProduct,
+            int selectedStatus,
+            int selectedClient,
+            DateTime startDate,
+            int objectId) 
         {
-            InvoiceController invoiceController = this;
-         
-            int totalMonths = (endDate.Year - startDate.Year) * 12 + endDate.Month - startDate.Month + 1;
            
-            Invoice newInvoice = new Invoice()
+            var newInvoice = new Invoice
             {
                 ProductId = selectedProduct,
                 ClientId = selectedClient,
                 StatusId = selectedStatus,
                 StartDate = startDate,
-                EndDate = endDate
+                EndDate = DateTime.Now, 
+                IsPaid = false
             };
-            invoiceController._con.Invoices.Add(newInvoice);
-            int num2 = await invoiceController._con.SaveChangesAsync();
-            int id = newInvoice.Id;
-            DateTime dateTime = startDate;
-            for (int index = 0; index < totalMonths; ++index)
-            {
-                dateTime.AddMonths(1).AddDays(-1.0);
-                PaymentPlan entity = new PaymentPlan()
-                {
-                    InvoiceId = id,
-                    StartDate = dateTime,
-                    ShumaEPaguar = new float?(0.0f)
-                };
-                invoiceController._con.PaymentPlan.Add(entity);
-                dateTime = dateTime.AddMonths(1);
-            }
-            int num3 = await invoiceController._con.SaveChangesAsync();
-            return (IActionResult)invoiceController.RedirectToAction("GetInvoice");
+
+            _con.Invoices.Add(newInvoice);
+            await _con.SaveChangesAsync();
+
+            // Correct way to pass route values to RedirectToAction
+            return RedirectToAction("GetInvoice", new { objectId = objectId });
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id,
+            int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             InvoiceController invoiceController = this;
             Invoice async = await invoiceController._con.Invoices.FindAsync((object)id);
             if (async == null)

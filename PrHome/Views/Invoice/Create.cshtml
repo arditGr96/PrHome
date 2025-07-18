@@ -1,24 +1,13 @@
 ﻿@model PrHome.ViewModels.InvoiceViewModel
 
+@{
+    var objectId = TempData["CurrentObjectId"] ?? null;
+}
+
 <div class="container-fluid p-4 shadow-lg rounded bg-light" >
     <h2 class="text-center mb-4">Regjistro Kontratën</h2>
-    <form asp-action="CreatePost" method="post" class="needs-validation" novalidate>
+    <form asp-action="Create" asp-route-objectId="@objectId" method="post" class="needs-validation" novalidate>
         <div class="row">
-            <!-- Payment Category -->
-            <div class="col-lg-6 mb-3">
-                <label for="Payment" class="form-label font-weight-bold">Lloji i pagesës</label>
-                <select name="selectedPayment" class="form-control custom-select" required>
-                    <option value="" disabled selected>-- Kategoria e pagesës --</option>
-                    @foreach (var el in Model.Payments)
-                    {
-                        <option value="@el.Value">@el.Text</option>
-                    }
-                </select>
-                <div class="invalid-feedback">
-                    Please select a payment category.
-                </div>
-            </div>
-
             <!-- Product Block -->
             <div class="col-lg-6 mb-3">
                 <label for="Product" class="form-label font-weight-bold">Banesa</label>
@@ -67,24 +56,18 @@
             <!-- Start Date -->
             <div class="col-lg-6 mb-3">
                 <label for="StartDate" class="form-label font-weight-bold">Data e fillimit</label>
-                <input name="startDate" class="form-control" type="date" required />
+                <input name="startDate" class="form-control" type="date" required/>
                 <div class="invalid-feedback">
                     Please select a start date.
                 </div>
             </div>
 
-            <!-- End Date -->
-            <div class="col-lg-6 mb-3">
-                <label for="EndDate" class="form-label font-weight-bold">Data e mbarimit</label>
-                <input name="endDate" class="form-control" type="date" required />
-                <div class="invalid-feedback">
-                    Please select an end date.
-                </div>
-            </div>
+
         </div>
 
         <div class="row mt-4">
             <div class="col-lg-12 text-center">
+                <input type="hidden" name="objectId" value="@objectId"/>
                 <button type="submit" class="btn btn-primary px-5 ">Regjistro</button>
             </div>
         </div>

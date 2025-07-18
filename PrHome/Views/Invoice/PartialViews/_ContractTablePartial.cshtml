@@ -1,0 +1,102 @@
+﻿@model List<PrHome.ViewModels.InvoiceDetailsViewModel>
+
+@{
+    var product = ViewBag.ProductList;
+    float totalShuma = 0;  
+    float totalShumaEpaguar = 0; 
+    float totalBorxhi = 0;  
+    float totalShumaUnPaid = 0; 
+    float totalShumaEpaguarUnPaid = 0;  
+    float totalBorxhiUnPaid = 0;  
+
+    var currentMonth = DateTime.Now.Month;
+    var currentYear = DateTime.Now.Year;
+}
+    <table class="table table-hover datatable align-middle mb-0 custom-datatable-modern w-100">
+        <thead class="table-light"> 
+            <tr>
+                <th scope="col">Bloku - Banesa</th> 
+                <th scope="col">Pronari</th>
+                <th scope="col" class="text-center">Çipat</th> 
+                <th scope="col" class="text-center">Statusi</th>
+                <th scope="col">Kategoria e fundit e pagesës</th>
+                <th scope="col">Data Fillim</th>
+                <th scope="col">Data e fundit</th>
+                <th scope="col" class="text-end">Total</th>
+            <th scope="col" class="text-end">Pagesat e Shërbimi</th>
+            <th scope="col" class="text-end">Borxh</th>
+                <th scope="col" class="text-center">Aksionet</th> 
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var el in Model)
+                {
+                    var endDateStr = el.EndDate?.ToString("dd/MM/yyyy") ?? "";
+                    var lastPayment = el.LastPaymentDate?.ToString("dd/MM/yyyy") ?? "";
+
+                    <tr class="table-row-card"> @* Custom class for mobile card layout *@
+                        <td data-label="Bloku - Banesa" class="fw-semibold text-primary">@el.BuildName</td> 
+                        <td data-label="Pronari">@el.ClientName</td>
+                        <td data-label="Çipat" class="text-center">
+                            <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">@el.ChipCount</span> 
+                        </td>
+                        <td data-label="Statusi" class="text-center">
+                            <span class="badge @(el.StatusName == "Active" ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis") rounded-pill px-3 py-2">@el.StatusName</span> 
+                        </td>
+                        <td data-label="Kategoria e fundit e pagesës">@el.LastPaymentCategory</td>
+                        <td data-label="Data Fillim-Mbarim">@el.StartDate.ToString("dd/MM/yyyy")</td> 
+                        <td data-label="Data e fundit">@lastPayment</td>
+                        <td data-label="Totali" class="text-end fw-semibold text-success">@el.TotalPayed.ToString("N2") €</td> 
+                        <td data-label="Pagesat e Shërbimi" class="text-end fw-semibold text-success">@el.TotalService.ToString("N2") €</td> 
+                        <td data-label="Borxh" class="text-end fw-semibold @(el.TotalDue > 0 ? "text-danger" : "text-success")">@el.TotalDue.ToString("N2") €</td> 
+                        
+                        <td data-label="Aksionet" class="text-center">
+                           
+                            <div class="d-flex flex-row justify-content-center gap-2 flex-wrap"> 
+                                <button type="button" class="btn btn-sm btn-outline-primary animate-hover show-payment-plan" data-invoice-id="@el.InvoiceId">
+                                    <i class="fas fa-info-circle me-1"></i> Detaje
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger animate-hover delete-invoice" data-invoice-id="@el.InvoiceId">
+                                    <i class="fas fa-trash-alt me-1"></i> Fshi
+                                </button>
+                                <form id="unpaidPrintForm-@el.InvoiceId" class="d-grid w-100 w-sm-auto"> 
+                                    <input type="hidden" name="invoiceId" value="@el.InvoiceId" />
+                                    <input type="hidden" name="selectedBuildId" value="@el.ProductId" />
+                                    <button type="button" class="btn btn-sm btn-outline-secondary animate-hover" onclick="submitUnpaidForm('@el.ProductId')">
+                                    <i class="fas fa-print me-1"></i> Printo Borxhin
+                                    </button>
+                                </form>
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="10" class="text-center py-4 text-muted">Nuk ka të dhëna për të shfaqur.</td>
+                </tr>
+            }
+        </tbody>
+
+        <tfoot class="table-group-divider table-light">
+            <tr>
+                <td colspan="7" class="text-end fw-bold">Totali i paguar</td>
+                <td class="text-end fw-bold text-success">@Model.Sum(el => el.TotalPayed).ToString("N2") €</td>
+                <td></td> 
+                <td></td> 
+                <td></td>
+            </tr>
+            <tr>
+                <td colspan="7" class="text-end fw-bold">Totali i borxhit</td>
+                <td class="text-end fw-bold text-danger">@Model.Sum(el => el.TotalDue).ToString("N2") €</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>

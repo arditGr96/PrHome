@@ -20,22 +20,31 @@ namespace PrHome.Controllers
             _con = con;
         }
 
-        public async Task<IActionResult> GetClient()
+        public async Task<IActionResult> GetClient(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var clients =await _con.Clients.ToListAsync();
             return View(clients);
         }
 
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var ent = new Client();
             return await Task.FromResult(View(ent));
         }
 
 
         [HttpPost]
-        public async Task<IActionResult> Create(Client client)
+        public async Task<IActionResult> Create(Client client,int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             if (ModelState.IsValid)
             {
                 _con.Add(client);
@@ -46,8 +55,10 @@ namespace PrHome.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, string name, string qeramarresi, string number,string email)
+        public async Task<IActionResult> Edit(int id, string name, string qeramarresi, string number,string email, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
             // Retrieve the client by its ID
             var client = await _con.Clients.FirstOrDefaultAsync(x => x.Id == id);
 
@@ -72,8 +83,11 @@ namespace PrHome.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             var client = await _con.Clients.FindAsync(id);
 
             if (client == null)

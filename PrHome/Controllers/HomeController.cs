@@ -21,74 +21,25 @@ namespace PrHome.Controllers
             this._logger = logger;
         }
 
-        public IActionResult Index()
+        public IActionResult Index(int objectId)
         {
+
+            TempData["CurrentObjectId"] = objectId;
+
             int product = this._con.Product.Count<Product>();
             int client = this._con.Clients.Count<Client>();
             int invoices = this._con.Invoices.Count<Invoice>((Expression<Func<Invoice, bool>>)(x => !x.IsPaid));
-            Decimal expenses = this._con.Expenses.Where<Expenses>((Expression<Func<Expenses, bool>>)(x => x.IsPaid)).Sum<Expenses>((Expression<Func<Expenses, Decimal>>)(x => x.Amount));
-           
             int currentYear = DateTime.Now.Year;
-
-            List<KeyValuePair<string, decimal>> list1 = this._con.PaymentPlan
-                .Where(x => x.IsPaid && x.StartDate.Year == currentYear)
-                .GroupBy(x => new
-                {
-                    Year = x.StartDate.Year,
-                    Month = x.StartDate.Month
-                })
-                .Select(g => new
-                {
-                    Year = g.Key.Year,
-                    Month = g.Key.Month,
-                    TotalAmount = g.Sum(x => x.ShumaEPaguar ?? 0) // Handle nullable value type
-                })
-                .ToList()
-                .Select(g => new KeyValuePair<string, decimal>(
-                    $"{g.Month:00}-{g.Year}",
-                    Convert.ToDecimal(g.TotalAmount)
-                ))
-                .OrderBy(x => x.Key)
-                .ToList();
-
-            List<KeyValuePair<string, decimal>> list2 = this._con.Expenses
-                .Where(x => x.IsPaid && x.Date.Year == currentYear)
-                .GroupBy(x => new
-                {
-                    Year = x.Date.Year,
-                    Month = x.Date.Month
-                })
-                .Select(g => new
-                {
-                    Year = g.Key.Year,
-                    Month = g.Key.Month,
-                    TotalAmount = g.Sum(x => x.Amount)
-                })
-                .ToList()
-                .Select(g => new KeyValuePair<string, decimal>(
-                    $"{g.Month:00}-{g.Year}",
-                    g.TotalAmount
-                ))
-                .OrderBy(x => x.Key)
-                .ToList();
-
-
-            List<string> list3 = list1.Select(x => x.Key).ToList();
-            List<decimal> list4 = list1.Select(x => x.Value).ToList();
-            List<string> list5 = list2.Select(x => x.Key).ToList();
-            List<decimal> list6 = list2.Select(x => x.Value).ToList();
-
+            var paymetSum = _con.PaymentPlan.Sum(x => x.ShumaEPaguar);
+            var expensesSum = _con.Expenses.Where(x=>x.IsPaid==true).Sum(x => x.Amount);
+           
             return View(new HomeViewModel()
             {
                 Building = product,
                 Resident = client,
                 Invoices = invoices,
-                Amount = list4.Sum(),
-                Expenses = expenses,
-                IncomeLabels = list3,
-                IncomeValues = list4,
-                ExpensesLabels = list5,
-                ExpensesValues = list6
+                Amount = paymetSum.HasValue ? paymetSum.Value : 0,
+                Expenses = expensesSum
             });
         }
 

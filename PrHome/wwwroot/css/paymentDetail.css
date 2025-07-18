@@ -11,6 +11,36 @@ body {
     box-sizing: border-box;
 }
 
+.unpaid-watermark {
+    position: absolute;
+    top: 10%;
+    left: 20%;
+    transform: rotate(305deg) translate(-50%, -50%);
+    transform-origin: center;
+    font-size: 5rem;
+    font-weight: bold;
+    color: #57555521;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+    text-align: center;
+}
+
+.unpaid-watermark2 {
+    position: absolute;
+    top: 10%;
+    left: 65%;
+    transform: rotate(305deg) translate(-50%, -50%);
+    transform-origin: center;
+    font-size: 5rem;
+    font-weight: bold;
+    color: #57555521; /* light red, transparent */
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+    text-align: center;
+}
+
 .invoice-container {
     display: flex;
     justify-content: space-between;
