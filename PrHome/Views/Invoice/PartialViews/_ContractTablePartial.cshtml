@@ -54,18 +54,20 @@
                         
                         <td data-label="Aksionet" class="text-center">
                            
-                            <div class="d-flex flex-row justify-content-center gap-2 flex-wrap"> 
+                            <div class="d-flex flex-row justify-content-center gap-2 flex-wrap">
+
                                 <button type="button" class="btn btn-sm btn-outline-primary animate-hover show-payment-plan" data-invoice-id="@el.InvoiceId">
                                     <i class="fas fa-info-circle me-1"></i> Detaje
                                 </button>
+
                                 <button type="button" class="btn btn-sm btn-outline-danger animate-hover delete-invoice" data-invoice-id="@el.InvoiceId">
                                     <i class="fas fa-trash-alt me-1"></i> Fshi
                                 </button>
-                                <form id="unpaidPrintForm-@el.InvoiceId" class="d-grid w-100 w-sm-auto"> 
-                                    <input type="hidden" name="invoiceId" value="@el.InvoiceId" />
-                                    <input type="hidden" name="selectedBuildId" value="@el.ProductId" />
+                                <form id="unpaidPrintForm-@el.InvoiceId" class="d-grid w-100 w-sm-auto">
+                                    <input type="hidden" name="invoiceId" value="@el.InvoiceId"/>
+                                    <input type="hidden" name="selectedBuildId" value="@el.ProductId"/>
                                     <button type="button" class="btn btn-sm btn-outline-secondary animate-hover" onclick="submitUnpaidForm('@el.ProductId')">
-                                    <i class="fas fa-print me-1"></i> Printo Borxhin
+                                        <i class="fas fa-print me-1"></i> Printo Borxhin
                                     </button>
                                 </form>
                             </div>

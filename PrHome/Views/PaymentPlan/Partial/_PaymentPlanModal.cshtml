@@ -80,8 +80,13 @@
                                                 <td data-label="Lloji i shërbimit">@payment.ServiceName?.ToString()</td>
                                                 <td data-label="Kategoria e pagesës">@payment.PaymentCategory?.ToString()</td>
                                                 <td data-label="Muaji i pagesës">
-                                                    @(payment.StartDate.HasValue ? new CultureInfo("sq-AL").TextInfo.ToTitleCase(new CultureInfo("sq-AL").DateTimeFormat.GetMonthName(payment.StartDate.Value.Month)) : "N/A")
+                                                    @(
+                                                    payment.StartDate.HasValue 
+                                                        ? $"{new CultureInfo("sq-AL").TextInfo.ToTitleCase(new CultureInfo("sq-AL").DateTimeFormat.GetMonthName(payment.StartDate.Value.Month))} / {payment.StartDate.Value.Year}"
+                                                        : "N/A"
+                                                    )
                                                 </td>
+
                                                 <td data-label="Tipi i pagesës">@payment.LlojiIPageses?.ToString()</td>
                                                 <td data-label="Paguar" class="text-end fw-semibold text-success">
                                                     @(payment.ShumaEPaguar?.ToString("N2") ?? "0.00") €

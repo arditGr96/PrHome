@@ -24,24 +24,56 @@ namespace PrHome.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPaymentType(int? categoryId, DateTime? startDate, DateTime? endDate)
         {
-            // Set default start and end dates for the current year if not provided
             DateTime defaultStartDate = new DateTime(DateTime.Now.Year, 1, 1);
             DateTime defaultEndDate = new DateTime(DateTime.Now.Year, 12, 31);
 
             startDate ??= defaultStartDate;
             endDate ??= defaultEndDate;
 
-            // Fetch data from PaymentPlan with optional filtering
-            var result = await _con.PaymentPlan
+            // Base query
+            var query = _con.PaymentPlan
                 .Where(x =>
                     (!categoryId.HasValue || x.LlojiIPagesës == (PaymentTyp?)categoryId.Value) &&
-                    x.StartDate >= startDate && x.StartDate <= endDate)
-                .Select(x => new PaymentSummaryViewModel
+                    x.StartDate >= startDate && x.StartDate <= endDate);
+
+            var paymentTypeTotals = await query
+                .GroupBy(x => x.LlojiIPagesës)
+                .Select(g => new PaymentSummaryViewModel
                 {
-                    Llojiipageses = x.LlojiIPagesës,
+                    Llojiipageses = g.Key ?? PaymentTyp.Kesh,
+                    TotalAmount = g.Sum(x => x.ShumaEPaguar)
                 })
                 .ToListAsync();
 
+            // Pagesat Mujore
+            var monthlyTotals = await query
+                .GroupBy(x => new { x.StartDate.Year, x.StartDate.Month })
+                .Select(g => new MonthlyPaymentSummaryViewModel
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    TotalAmount = g.Sum(x => x.ShumaEPaguar)
+                })
+                .OrderBy(g => g.Year).ThenBy(g => g.Month)
+                .ToListAsync();
+
+            // Pagesat Vjetore
+            var yearlyTotals = await query
+                .GroupBy(x => x.StartDate.Year)
+                .Select(g => new YearlyPaymentSummaryViewModel
+                {
+                    Year = g.Key,
+                    TotalAmount = g.Sum(x => x.ShumaEPaguar)
+                })
+                .OrderBy(g => g.Year)
+                .ToListAsync();
+
+            var viewModel = new PaymentReportViewModel
+            {
+                PaymentTypeTotals = paymentTypeTotals,
+                MonthlyTotals = monthlyTotals,
+                YearlyTotals = yearlyTotals
+            };
 
             ViewBag.PaymentTypes = Enum.GetValues(typeof(PaymentTyp))
                 .Cast<PaymentTyp>()
@@ -52,7 +84,7 @@ namespace PrHome.Controllers
                 })
                 .ToList();
 
-            return View(result);
+            return View(viewModel);
         }
 
         [HttpGet]

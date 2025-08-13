@@ -1,14 +1,19 @@
-﻿@model List<PrHome.ViewModels.PaymentSummaryViewModel>
-
+﻿@model PrHome.ViewModels.PaymentReportViewModel
 
 <div class="card p-4 text-center">
 
-    <form method="get" asp-action="GetCashFlow" asp-controller="Report">
+    <form method="get" asp-action="GetPaymentType" asp-controller="Report">
         <div class="row justify-content-center g-4">
 
             <div class="col-lg-12 col-sm-6">
-                <label for="startDate" class="form-label text-muted">Lloji i pagesave</label>
-                <input type="date" id="startDate" name="startDate" class="form-control form-control-md shadow-sm"/>
+                <label for="paymentType" class="form-label text-muted">Lloji i pagesave</label>
+                <select id="paymentType" name="categoryId" class="form-control form-control-md shadow-sm">
+                    <option value="">Zgjidh llojin</option>
+                    @foreach (var pt in ViewBag.PaymentTypes as List<SelectListItem>)
+                    {
+                        <option value="@pt.Value">@pt.Text</option>
+                    }
+                </select>
             </div>
 
             <div class="col-lg-6 col-sm-6">
@@ -37,15 +42,19 @@
         <table class="table table-bordered custom-table ">
             <thead class="thead-dark">
             <tr>
-                <td> Lloji i pagesës</td>
-                    <td>Shuma </td>
+                <th> Lloji i pagesës</th>
+                    <th>Shuma </th>
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td></td>
-                <td></td>
-            </tr>
+
+            @foreach (var item in Model.PaymentTypeTotals)
+            {
+                <tr>
+                    <td>@item.Llojiipageses</td>
+                    <td>@item.TotalAmount</td>
+                </tr>
+            }
 
             </tbody>
         </table>
@@ -58,14 +67,19 @@
         <table class="table table-bordered custom-table ">
             <thead class="thead-dark">
             <tr>
-                <td> Muaj - Viti</td>
-                    <td>Shuma</td>
+                <th> Muaj - Viti</th>
+                <th>Shuma</th>
             </tr>
             </thead>
             <tbody>
             <tr>
-                <td></td>
-                <td></td>
+                @foreach (var item in Model.MonthlyTotals)
+                {
+                    <tr>
+                        <td>@item.Month/@item.Year</td>
+                        <td>@item.TotalAmount</td>
+                    </tr>
+                }
             </tr>
 
             </tbody>
@@ -78,16 +92,18 @@
         <table class="table table-bordered custom-table ">
             <thead class="thead-dark">
             <tr>
-                    <td>Viti</td>
-                    <td>Shuma</td>
+                    <th>Viti</th>
+                    <th>Shuma</th>
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td></td>
-                <td></td>
-            </tr>
-
+                @foreach (var item in Model.YearlyTotals)
+                {
+                    <tr>
+                        <td>@item.Year</td>
+                        <td>@item.TotalAmount</td>
+                    </tr>
+                }
             </tbody>
         </table>
 

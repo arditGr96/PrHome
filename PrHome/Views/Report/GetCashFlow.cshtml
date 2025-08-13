@@ -1,8 +1,19 @@
 ﻿@model PrHome.ViewModels.CashFlowCombinedViewModel
 @{
     ViewData["Title"] = "Cash Flow Report";
-}
 
+
+    float totalPaid = Model.Expenses
+        .Where(x => x.IsPaid == true) 
+        .Sum(x => x.PaymentAmount ?? 0); 
+
+    float totalUnpaid = Model.Expenses
+        .Where(x => x.IsPaid == false)
+        .Sum(x => x.PaymentAmount ?? 0);
+
+    float totalDebt = totalUnpaid;
+    float profit = totalPaid - totalUnpaid;
+}
 <div class="card p-4 text-center">
     
     <form method="get" asp-action="GetCashFlow" asp-controller="Report">
@@ -25,33 +36,34 @@
     </form>
 </div>
 
-
-<div class="container ">
-    <div class="card col-md-12  mt-lg-3 p-4 ">
-        <h4 class="bg-primary text-white text-center border-1 rounded-3 p-2"> Fitim - Shpenzime</h4>
-        <table class="table table-bordered custom-table ">
+<div class="container">
+    <div class="card col-md-12 mt-lg-3 p-4">
+        <h4 class="bg-primary text-white text-center border-1 rounded-3 p-2">Fitim - Shpenzime</h4>
+        <table class="table table-bordered custom-table">
             <thead class="thead-dark">
             <tr>
-                <td>Lloji i kostos	</td>
-                <td>Të paguara	</td>
-                <td>Të papaguara</td>
-                <td>Borxhi</td>
+                <th>Lloji</th>
+                <th>Të paguara</th>
+                <th>Të papaguara</th>
+                <th>Borxhi</th>
             </tr>
             </thead>
             <tbody>
-            @* @foreach(var el in Model.Expenses){ *@
-                <tr>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-            @* } *@
+            <tr>
+                <td>Totali</td>
+                <td>@totalPaid.ToString("N2")</td>
+                <td>@totalUnpaid.ToString("N2")</td>
+                <td>@totalDebt.ToString("N2")</td>
+            </tr>
             </tbody>
+            <tfoot>
+            <tr class="fw-bold">
+                <td>Fitimi</td>
+                <td colspan="3">@profit.ToString("N2")</td>
+            </tr>
+            </tfoot>
         </table>
-
     </div>
-
 </div>
 
 
@@ -61,9 +73,8 @@
         <table class="table table-bordered custom-table ">
             <thead class="thead-dark">
                 <tr>
-                    <td>Bloku</td>
-                    <td>Para të gatshme</td>
-                    <td>Para të arritshme</td>
+                    <th>Bloku</th>
+                    <th>Para të gatshme</th>
                 </tr>
             </thead>
             <tbody>
@@ -71,7 +82,6 @@
                 <tr>
                     <td>@el.First().ProductName</td>
                     <td>@el.Sum(x=>x.PaymentAmount)</td>
-                    <td>@el.Sum(x=>x.Payment)</td>
                 </tr>
                 }
             </tbody>
@@ -84,9 +94,8 @@
         <table class="table table-bordered custom-table ">
             <thead class="thead-dark">
             <tr>
-                <td>Lloji i kostos</td>
-                <td>Të paguara</td>
-                <td>Të papaguara</td>
+                <th>Lloji i kostos</th>
+                <th>Të paguara</th>
             </tr>
             </thead>
             <tbody>
@@ -95,10 +104,8 @@
                 <tr>
                     <td>@el.First().ExpensesCategories</td>
                     <td>@el.Sum(x => x.ExpensesSum)</td>
-                    <td>@el.Sum(x => x.UnPaidExpensesSum)</td>
                 </tr>
             }
-
             </tbody>
         </table>
     </div>
