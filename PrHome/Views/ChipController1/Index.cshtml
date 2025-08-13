@@ -1,0 +1,45 @@
+﻿@model Chip
+
+@{
+    ViewBag.Title = "Chip Details";
+}
+
+<h2>Chip Details</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+else if (Model == null)
+{
+    <div>No chip found.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <tr>
+            <th>ID</th>
+            <td>@Model.Id</td>
+        </tr>
+        <tr>
+            <th>Numri Serik</th>
+            <td>@Model.NumriSerik</td>
+        </tr>
+        <tr>
+            <th>Pershkrimi</th>
+            <td>@Model.Pershkrimi</td>
+        </tr>
+        <tr>
+            <th>ProductId</th>
+            <td>@Model.ProductId</td>
+        </tr>
+        <tr>
+            <th>Is Active</th>
+            <td>@Model.IsActive</td>
+        </tr>
+        <tr>
+            <th>Is Paid</th>
+            <td>@Model.IsPaid</td>
+        </tr>
+    </table>
+}

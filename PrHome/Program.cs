@@ -22,6 +22,19 @@ builder.WebHost.UseUrls("http://127.0.0.1:5001");
 builder.Services.AddSingleton<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IDbInitializer, DbInitializer>();
 
+builder.Services.AddHttpClient("ProxyApi", client =>
+    {
+        client.BaseAddress = new Uri("https://192.168.1.100:8000/api/");
+    })
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        return new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+    });
+
+
 // Consistent authentication paths
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -89,7 +102,6 @@ app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Review if this is necessary given the explicit static files configuration above
 // app.MapStaticAssets();
 
 app.MapControllerRoute(

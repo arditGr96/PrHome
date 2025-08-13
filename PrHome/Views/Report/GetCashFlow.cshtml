@@ -39,13 +39,14 @@
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr >
-
+            @* @foreach(var el in Model.Expenses){ *@
+                <tr>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            @* } *@
             </tbody>
         </table>
 
@@ -66,12 +67,13 @@
                 </tr>
             </thead>
             <tbody>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr >
-
+            @foreach(var el in Model.CashFlow.GroupBy(x=>x.ProductName)){
+                <tr>
+                    <td>@el.First().ProductName</td>
+                    <td>@el.Sum(x=>x.PaymentAmount)</td>
+                    <td>@el.Sum(x=>x.Payment)</td>
+                </tr>
+                }
             </tbody>
         </table>
 
@@ -88,15 +90,17 @@
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td></td>
-                <td></td>
-                <td></td>
-            </tr >
+            @foreach(var el in Model.Expenses.GroupBy(x=>x.ExpensesCategories))
+            {
+                <tr>
+                    <td>@el.First().ExpensesCategories</td>
+                    <td>@el.Sum(x => x.ExpensesSum)</td>
+                    <td>@el.Sum(x => x.UnPaidExpensesSum)</td>
+                </tr>
+            }
 
             </tbody>
         </table>
-
     </div>
 
 </div>

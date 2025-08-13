@@ -70,12 +70,13 @@ namespace PrHome.Controllers
             if (endDate.HasValue)
                 paymentQuery = paymentQuery.Where(x => x.StartDate <= endDate.Value);
 
-            var payments = await paymentQuery.Select(x => new CashFlowViewModel
+            var payments = await paymentQuery
+                .Select(x => new CashFlowViewModel
             {
-                PaymentDate = x.StartDate,
-                Type = "Income",
-              
-            }).ToListAsync();
+                ProductName = x.Invoice.Products.Bloku,
+                PaymentAmount = x.ShumaEPaguar,
+                Payment = x.Payment.Shuma
+           }).ToListAsync();
 
             var expensesQuery = _con.Expenses
                 .Include(x => x.ExpensesCategory)
@@ -87,11 +88,11 @@ namespace PrHome.Controllers
             if (endDate.HasValue)
                 expensesQuery = expensesQuery.Where(x => x.Date <= endDate.Value);
 
+            var unpaid = expensesQuery.Where(x => x.IsPaid == true).Sum(x => x.Amount);
             var expenses = await expensesQuery.Select(x => new CashFlowViewModel
             {
-                PaymentDate = x.Date,
-                PaymentAmount = (float?)x.Amount,
-                Type = "Expense",
+                ExpensesSum = x.Amount,
+                UnPaidExpensesSum =unpaid,
                 ExpensesCategories = x.ExpensesCategory.Name
             }).ToListAsync();
 
